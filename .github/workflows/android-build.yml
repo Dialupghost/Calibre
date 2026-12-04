@@ -7,6 +7,9 @@ on:
     branches: [ "main" ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -37,10 +40,26 @@ jobs:
             echo "::error title=Gradle Build Failed::$ERR"
             exit 1
           fi
+          cp app/build/outputs/apk/debug/app-debug.apk calibre-v1.0.0-debug.apk
 
-      - name: Upload Debug APK
+      - name: Upload Debug APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: calibre-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: calibre-v1.0.0-debug.apk
           if-no-files-found: error
+
+      - name: Publish Debug APK to GitHub Releases
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="v1.0.0-debug"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" calibre-v1.0.0-debug.apk --clobber
+          else
+            gh release create "$TAG" calibre-v1.0.0-debug.apk \
+              --title "Calibre v1.0.0 (Debug Build)" \
+              --notes "Automated debug APK build of Calibre Launcher (Milestones 1–4, 100% offline, Android 10+ / minSdk 29)." \
+              --prerelease
+          fi
