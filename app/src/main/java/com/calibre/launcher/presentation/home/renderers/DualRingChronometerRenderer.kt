@@ -21,14 +21,18 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.calibre.launcher.data.db.AppEntity
@@ -43,11 +47,14 @@ import com.calibre.launcher.presentation.DialItem
 import com.calibre.launcher.presentation.MainUiState
 import com.calibre.launcher.presentation.home.components.SplitFlapText
 import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.exp
 import kotlin.math.roundToInt
+import kotlin.math.sin
 
 /**
  * Renderer B: Dual-Ring Chronometer (Live Concentric Dial + Split-Flap Tray).
- * Smooth continuous fractional scrolling on the outer thumb-arc with VelocityTracker fling inertia.
+ * Fixed pointerInput(Unit) stability + continuous circular arc & Gaussian color/size bloom.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -61,9 +68,15 @@ fun DualRingChronometerRenderer(
     modifier: Modifier = Modifier
 ) {
     val items = state.dialItems
+    val currentItems by rememberUpdatedState(items)
+    val currentHandedness by rememberUpdatedState(state.prefs.handedness)
+    val currentOnActiveChanged by rememberUpdatedState(onActiveIndexChanged)
+    val currentOnLaunchApp by rememberUpdatedState(onLaunchApp)
+
     val density = LocalDensity.current
-    val rowSpacingPx = with(density) { 52.dp.toPx() }
-    val physics = remember(rowSpacingPx) { RotaryPhysicsEngine(detentSpacingPx = rowSpacingPx * 1.45f) }
+    val arcRadiusPx = with(density) { 240.dp.toPx() }
+    val detentPx = with(density) { 74.dp.toPx() }
+    val physics = remember(detentPx) { RotaryPhysicsEngine(detentSpacingPx = detentPx) }
     var renderOffset by remember { mutableFloatStateOf(state.activeDialIndex.toFloat()) }
     var isTouched by remember { mutableStateOf(false) }
     var slideInwardActive by remember { mutableStateOf(false) }
@@ -85,9 +98,9 @@ fun DualRingChronometerRenderer(
                 val stillMoving = withFrameNanos { frameNanos ->
                     val dtSec = if (lastNanos == 0L) 1f / 60f else (frameNanos - lastNanos) / 1_000_000_000f
                     lastNanos = frameNanos
-                    val (moving, crossed) = physics.stepFrame(items.size, dtSec)
+                    val (moving, crossed) = physics.stepFrame(currentItems.size, dtSec)
                     renderOffset = physics.offsetSlots
-                    if (crossed != null) onActiveIndexChanged(crossed)
+                    if (crossed != null) currentOnActiveChanged(crossed)
                     moving
                 }
                 if (!stillMoving) break
@@ -112,7 +125,7 @@ fun DualRingChronometerRenderer(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .pointerInput(items.size, state.prefs.handedness, activeIdx) {
+            .pointerInput(Unit) {
                 val velocityTracker = VelocityTracker()
                 detectDragGestures(
                     onDragStart = {
@@ -123,8 +136,10 @@ fun DualRingChronometerRenderer(
                         slideInwardActive = false
                     },
                     onDragEnd = {
-                        if (slideInwardActive && activeItem is DialItem.Folder) {
-                            activeItem.members.getOrNull(slideMemberIndex)?.let(onLaunchApp)
+                        val list = currentItems
+                        val curItem = if (list.isNotEmpty()) list[physics.activeIndex(list.size)] else null
+                        if (slideInwardActive && curItem is DialItem.Folder) {
+                            curItem.members.getOrNull(slideMemberIndex)?.let { currentOnLaunchApp(it) }
                         } else {
                             physics.onFling(velocityTracker.calculateVelocity().y)
                         }
@@ -140,29 +155,39 @@ fun DualRingChronometerRenderer(
                         velocityTracker.addPosition(change.uptimeMillis, change.position)
                         dragAccumX += dragAmount.x
                         dragAccumY += dragAmount.y
+                        val list = currentItems
+                        if (list.isEmpty()) return@detectDragGestures
+                        val curItem = list[physics.activeIndex(list.size)]
+
                         if (!slideInwardActive &&
-                            activeItem is DialItem.Folder &&
-                            GestureArbitrator.isInwardSlide(state.prefs.handedness, dragAccumX)
+                            curItem is DialItem.Folder &&
+                            GestureArbitrator.isInwardSlide(currentHandedness, dragAccumX)
                         ) {
                             slideInwardActive = true
                             dragAccumY = 0f
                         }
 
-                        if (slideInwardActive && activeItem is DialItem.Folder) {
+                        if (slideInwardActive && curItem is DialItem.Folder) {
                             slideMemberIndex = GestureArbitrator.resolveSlideMemberIndex(
                                 deltaYPx = dragAccumY,
-                                memberCount = activeItem.members.size
+                                memberCount = curItem.members.size
                             )
                         } else {
-                            val crossed = physics.onDragDelta(dragAmount.y, items.size)
+                            val crossed = physics.onDragDelta(dragAmount.y, list.size)
                             renderOffset = physics.offsetSlots
-                            if (crossed != null) onActiveIndexChanged(crossed)
+                            if (crossed != null) currentOnActiveChanged(crossed)
                         }
                     }
                 )
             }
             .padding(horizontal = 16.dp)
     ) {
+        val baseStyle = TypographyResolver.resolveStyle(
+            slot = state.prefs.restingDialSlot,
+            fontManager = fontManager,
+            importedFonts = state.importedFonts
+        )
+
         Row(
             modifier = Modifier.fillMaxSize(),
             verticalAlignment = Alignment.CenterVertically
@@ -249,34 +274,33 @@ fun DualRingChronometerRenderer(
                         val absDelta = abs(delta)
                         if (absDelta > 4.2f) continue
 
-                        val isFocused = absDelta < 0.5f
-                        val alpha = (1f - (absDelta / 4.2f) * 0.78f).coerceIn(0.15f, 1f)
-                        val scale = 0.88f + 0.14f * (1f - absDelta).coerceIn(0f, 1f)
-                        val slotConfig = if (isFocused) state.prefs.activeDialSlot else state.prefs.restingDialSlot
-                        val style = TypographyResolver.resolveStyle(
-                            slot = slotConfig,
-                            fontManager = fontManager,
-                            importedFonts = state.importedFonts,
-                            overrideFontId = item.overrideFontId,
-                            overrideScale = item.overrideScale
-                        )
-                        val color = ColorResolver.resolveSlotColor(
+                        val focusCurve = exp(-(delta * delta) * 1.15f)
+                        val theta = (delta * 0.27f).coerceIn(-1.25f, 1.25f)
+                        val translateY = arcRadiusPx * sin(theta)
+                        val arcIndentPx = arcRadiusPx * (1f - cos(theta)) * 0.45f
+                        val translateX = if (isRight) -arcIndentPx else arcIndentPx
+                        val scale = 0.74f + 0.56f * focusCurve
+                        val alpha = (0.20f + 0.80f * (1f - (absDelta / 4.2f)).coerceIn(0f, 1f))
+
+                        val color = ColorResolver.resolveContinuousSlotColor(
                             palette = palette,
                             colorMode = state.prefs.colorMode,
-                            isActive = isFocused,
+                            focusFactor = focusCurve,
                             normalizedArcPosition = (delta / 3.5f).coerceIn(-1f, 1f),
                             normalizedListPosition = item.indexNumber.toFloat() / items.size,
                             overrideColorHex = item.overrideColorHex
                         )
                         val label = TypographyResolver.formatText(
                             raw = item.label,
-                            slotCase = slotConfig.textCase,
+                            slotCase = if (absDelta < 0.5f) state.prefs.activeDialSlot.textCase else state.prefs.restingDialSlot.textCase,
                             overrideCase = item.overrideCase
                         )
                         Row(
                             modifier = Modifier
                                 .graphicsLayer {
-                                    translationY = delta * rowSpacingPx
+                                    transformOrigin = TransformOrigin(if (isRight) 1f else 0f, 0.5f)
+                                    translationY = translateY
+                                    translationX = translateX
                                     scaleX = scale
                                     scaleY = scale
                                     this.alpha = alpha
@@ -294,17 +318,18 @@ fun DualRingChronometerRenderer(
                                 ),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            SplitFlapText(
+                            Text(
                                 text = label,
-                                style = style,
+                                style = baseStyle,
                                 color = color,
-                                animationStyle = state.prefs.flapAnimationStyle
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                             if (chrome != ChromeDensity.AIR) {
                                 Spacer(Modifier.width(8.dp))
                                 Text(
-                                    text = if (isFocused) "●" else "·",
-                                    color = if (isFocused) palette.accent else palette.resting,
+                                    text = if (focusCurve > 0.6f) "●" else "·",
+                                    color = lerp(palette.resting, palette.accent, focusCurve),
                                     fontSize = 14.sp
                                 )
                             }

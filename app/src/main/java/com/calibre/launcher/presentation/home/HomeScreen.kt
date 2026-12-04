@@ -321,6 +321,8 @@ private fun StickyHandednessFlipStrip(
     onFlipTriggered: () -> Unit
 ) {
     val palette = state.palette
+    val currentHandedness = androidx.compose.runtime.rememberUpdatedState(state.prefs.handedness)
+    val currentOnFlip = androidx.compose.runtime.rememberUpdatedState(onFlipTriggered)
     var dragAccumX by remember { mutableFloatStateOf(0f) }
     var holdStartMs by remember { mutableLongStateOf(0L) }
     var chargeProgress by remember { mutableFloatStateOf(0f) }
@@ -333,10 +335,10 @@ private fun StickyHandednessFlipStrip(
                 chargeProgress = GestureArbitrator.flipChargeProgress(elapsed)
                 if (chargeProgress >= 1f) {
                     flippedThisGesture = true
-                    onFlipTriggered()
+                    currentOnFlip.value()
                     break
                 }
-                delay(20L)
+                delay(16L)
             }
         }
     }
@@ -344,8 +346,8 @@ private fun StickyHandednessFlipStrip(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(38.dp)
-            .pointerInput(state.prefs.handedness) {
+            .height(52.dp)
+            .pointerInput(Unit) {
                 detectHorizontalDragGestures(
                     onDragStart = {
                         dragAccumX = 0f
@@ -364,7 +366,7 @@ private fun StickyHandednessFlipStrip(
                     onHorizontalDrag = { change, dragAmount ->
                         change.consume()
                         dragAccumX += dragAmount
-                        if (GestureArbitrator.isFlipDirection(state.prefs.handedness, dragAccumX)) {
+                        if (GestureArbitrator.isFlipDirection(currentHandedness.value, dragAccumX)) {
                             if (holdStartMs == 0L) {
                                 holdStartMs = SystemClock.elapsedRealtime()
                             }

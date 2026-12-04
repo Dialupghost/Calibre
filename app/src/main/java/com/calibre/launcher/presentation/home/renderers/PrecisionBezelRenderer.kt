@@ -27,15 +27,21 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.calibre.launcher.data.db.AppEntity
@@ -47,15 +53,16 @@ import com.calibre.launcher.domain.rotary.RotaryPhysicsEngine
 import com.calibre.launcher.domain.typography.TypographyResolver
 import com.calibre.launcher.presentation.DialItem
 import com.calibre.launcher.presentation.MainUiState
-import com.calibre.launcher.presentation.home.components.SplitFlapText
 import kotlin.math.abs
 import kotlin.math.cos
+import kotlin.math.exp
 import kotlin.math.roundToInt
+import kotlin.math.sin
 
 /**
  * Renderer A: Precision Bezel (Inline Expanding Arc).
- * Uses continuous fractional sub-pixel translation, VelocityTracker fling inertia,
- * and display-synced withFrameNanos settling into a fixed center lock-notch reticle.
+ * True circular arc geometry (R*sin(θ), R*(1-cos(θ))), Gaussian magnifying-loupe scale
+ * anchored to the active thumb edge, continuous color bloom, and uninterrupted drag/fling.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -69,10 +76,13 @@ fun PrecisionBezelRenderer(
     modifier: Modifier = Modifier
 ) {
     val items = state.dialItems
+    val currentItems by rememberUpdatedState(items)
+    val currentOnActiveChanged by rememberUpdatedState(onActiveIndexChanged)
+
     val density = LocalDensity.current
-    val rowSpacingPx = with(density) { 56.dp.toPx() }
-    val maxArcIndentPx = with(density) { 46.dp.toPx() }
-    val physics = remember(rowSpacingPx) { RotaryPhysicsEngine(detentSpacingPx = rowSpacingPx * 1.45f) }
+    val arcRadiusPx = with(density) { 270.dp.toPx() }
+    val detentPx = with(density) { 78.dp.toPx() }
+    val physics = remember(detentPx) { RotaryPhysicsEngine(detentSpacingPx = detentPx) }
     var renderOffset by remember { mutableFloatStateOf(state.activeDialIndex.toFloat()) }
     var isDragging by remember { mutableStateOf(false) }
 
@@ -83,7 +93,6 @@ fun PrecisionBezelRenderer(
         }
     }
 
-    // Display-synced (60/90/120Hz) inertia & detent settling loop
     LaunchedEffect(isDragging, items.size) {
         if (!isDragging && items.isNotEmpty()) {
             var lastNanos = 0L
@@ -91,9 +100,9 @@ fun PrecisionBezelRenderer(
                 val stillMoving = withFrameNanos { frameNanos ->
                     val dtSec = if (lastNanos == 0L) 1f / 60f else (frameNanos - lastNanos) / 1_000_000_000f
                     lastNanos = frameNanos
-                    val (moving, crossed) = physics.stepFrame(items.size, dtSec)
+                    val (moving, crossed) = physics.stepFrame(currentItems.size, dtSec)
                     renderOffset = physics.offsetSlots
-                    if (crossed != null) onActiveIndexChanged(crossed)
+                    if (crossed != null) currentOnActiveChanged(crossed)
                     moving
                 }
                 if (!stillMoving) break
@@ -116,10 +125,11 @@ fun PrecisionBezelRenderer(
         it is DialItem.Folder && it.folder.id == state.expandedFolderId
     } as? DialItem.Folder
 
+    // Stable pointerInput(Unit) so scrolling NEVER cancels mid-gesture
     Box(
         modifier = modifier
             .fillMaxSize()
-            .pointerInput(items.size) {
+            .pointerInput(Unit) {
                 val velocityTracker = VelocityTracker()
                 detectVerticalDragGestures(
                     onDragStart = {
@@ -127,100 +137,122 @@ fun PrecisionBezelRenderer(
                         isDragging = true
                     },
                     onDragEnd = {
-                        val velY = velocityTracker.calculateVelocity().y
-                        physics.onFling(velY)
+                        physics.onFling(velocityTracker.calculateVelocity().y)
                         isDragging = false
                     },
-                    onDragCancel = {
-                        isDragging = false
-                    },
+                    onDragCancel = { isDragging = false },
                     onVerticalDrag = { change, dragAmount ->
                         change.consume()
                         velocityTracker.addPosition(change.uptimeMillis, change.position)
-                        val crossed = physics.onDragDelta(dragAmount, items.size)
-                        renderOffset = physics.offsetSlots
-                        if (crossed != null) onActiveIndexChanged(crossed)
+                        val count = currentItems.size
+                        if (count > 0) {
+                            val crossed = physics.onDragDelta(dragAmount, count)
+                            renderOffset = physics.offsetSlots
+                            if (crossed != null) currentOnActiveChanged(crossed)
+                        }
                     }
                 )
             }
     ) {
-        // Bezel hairline ticks (hidden in AIR chrome mode)
+        // Curved bezel ticks along the thumb edge
         if (chrome != ChromeDensity.AIR) {
             Canvas(modifier = Modifier.fillMaxSize()) {
                 val edgeX = if (isRight) size.width - 10.dp.toPx() else 10.dp.toPx()
-                val tickLen = if (chrome == ChromeDensity.INSTRUMENT) 10.dp.toPx() else 6.dp.toPx()
-                val steps = if (chrome == ChromeDensity.INSTRUMENT) 24 else 12
-                val topY = size.height * 0.14f
-                val botY = size.height * 0.86f
+                val tickLen = if (chrome == ChromeDensity.INSTRUMENT) 11.dp.toPx() else 7.dp.toPx()
+                val steps = if (chrome == ChromeDensity.INSTRUMENT) 28 else 14
+                val topY = size.height * 0.12f
+                val botY = size.height * 0.88f
                 for (i in 0..steps) {
                     val frac = i / steps.toFloat()
                     val y = topY + (botY - topY) * frac
-                    val isCenter = abs(frac - 0.5f) < 0.05f
+                    val distCenter = abs(frac - 0.5f) * 2f
+                    val tickColor = lerp(palette.accent, palette.resting.copy(alpha = 0.25f), distCenter.coerceIn(0f, 1f))
+                    val len = tickLen * (1.25f - 0.55f * distCenter)
                     drawLine(
-                        color = if (isCenter) palette.accent else palette.resting.copy(alpha = 0.3f),
+                        color = tickColor,
                         start = Offset(edgeX, y),
-                        end = Offset(if (isRight) edgeX - tickLen else edgeX + tickLen, y),
-                        strokeWidth = if (isCenter) 2.dp.toPx() else 1.dp.toPx()
+                        end = Offset(if (isRight) edgeX - len else edgeX + len, y),
+                        strokeWidth = if (distCenter < 0.08f) 2.2.dp.toPx() else 1.dp.toPx()
                     )
                 }
             }
         }
 
-        // Fixed Center Lock-Notch Reticle Rails
+        // Fixed Center Lock-Notch Reticle with soft focal accent glow
         if (chrome != ChromeDensity.AIR && expandedFolder == null) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .fillMaxWidth()
+                    .height(60.dp)
+                    .padding(horizontal = 18.dp)
+                    .background(
+                        Brush.horizontalGradient(
+                            colors = if (isRight) {
+                                listOf(Color.Transparent, palette.accent.copy(alpha = 0.10f))
+                            } else {
+                                listOf(palette.accent.copy(alpha = 0.10f), Color.Transparent)
+                            }
+                        )
+                    )
+            )
             Column(
                 modifier = Modifier
                     .align(Alignment.Center)
                     .fillMaxWidth()
-                    .padding(horizontal = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(48.dp)
+                    .padding(horizontal = 18.dp),
+                verticalArrangement = Arrangement.spacedBy(58.dp)
             ) {
                 Box(Modifier.fillMaxWidth().height(1.dp).background(palette.accent.copy(alpha = 0.85f)))
                 Box(Modifier.fillMaxWidth().height(1.dp).background(palette.accent.copy(alpha = 0.85f)))
             }
         }
 
-        // Continuous Fractional Dial Slots (-4..4 around current integer anchor)
+        // Base typography style (smoothly scaled via graphicsLayer loupe curve)
+        val baseStyle = TypographyResolver.resolveStyle(
+            slot = state.prefs.restingDialSlot,
+            fontManager = fontManager,
+            importedFonts = state.importedFonts
+        )
+
         val anchorInt = renderOffset.roundToInt()
         for (slotOffset in -4..4) {
             val rawSlot = anchorInt + slotOffset
             val itemIdx = physics.wrapIndex(rawSlot, items.size)
             val item = items[itemIdx]
-            val delta = rawSlot - renderOffset // continuous signed distance in slot units
+            val delta = rawSlot - renderOffset
             val absDelta = abs(delta)
             if (absDelta > 4.2f) continue
 
-            // When a folder is expanded, retreat peripheral items smoothly
-            val focusWeight = (1f - absDelta).coerceIn(0f, 1f)
+            // Gaussian magnifying-loupe focus curve: 1.0 at center, smoothly tapering to 0.0
+            val focusCurve = exp(-(delta * delta) * 1.15f)
             val isFocused = absDelta < 0.5f
-            val retreatFactor = if (expandedFolder != null && !isFocused) 0.25f else 1f
-            val normalizedArc = (delta / 3.5f).coerceIn(-1f, 1f)
-            val arcIndentPx = (1f - cos(normalizedArc * 1.15f)) * maxArcIndentPx
-            val translateX = if (isRight) -arcIndentPx else arcIndentPx
-            val translateY = delta * rowSpacingPx * (if (expandedFolder != null && !isFocused) 1.35f else 1f)
-            val alpha = (1f - (absDelta / 4.2f) * 0.78f).coerceIn(0.15f, 1f) * retreatFactor
-            val scale = 0.88f + 0.14f * focusWeight
+            val retreatFactor = if (expandedFolder != null && !isFocused) 0.18f else 1f
 
-            val slotColor = ColorResolver.resolveSlotColor(
+            // True circular arc projection
+            val theta = (delta * 0.27f).coerceIn(-1.25f, 1.25f)
+            val translateY = arcRadiusPx * sin(theta) * (if (expandedFolder != null && !isFocused) 1.25f else 1f)
+            val arcIndentPx = arcRadiusPx * (1f - cos(theta)) * 0.72f
+            val translateX = if (isRight) -arcIndentPx else arcIndentPx
+
+            // Rich continuous loupe scaling (0.74x periphery -> 1.38x center)
+            val scale = (0.74f + 0.64f * focusCurve) * (item.overrideScale ?: 1f).coerceIn(0.8f, 1.3f)
+            val alpha = (0.20f + 0.80f * (1f - (absDelta / 4.2f)).coerceIn(0f, 1f)) * retreatFactor
+
+            // Continuous color bloom from resting/wave -> active
+            val slotColor = ColorResolver.resolveContinuousSlotColor(
                 palette = palette,
                 colorMode = state.prefs.colorMode,
-                isActive = isFocused,
-                normalizedArcPosition = normalizedArc,
+                focusFactor = focusCurve,
+                normalizedArcPosition = (delta / 3.5f).coerceIn(-1f, 1f),
                 normalizedListPosition = item.indexNumber.toFloat() / items.size.coerceAtLeast(1),
                 overrideColorHex = item.overrideColorHex
             )
+            val indexColor = lerp(palette.resting, palette.accent, focusCurve)
 
-            val slotConfig = if (isFocused) state.prefs.activeDialSlot else state.prefs.restingDialSlot
-            val textStyle = TypographyResolver.resolveStyle(
-                slot = slotConfig,
-                fontManager = fontManager,
-                importedFonts = state.importedFonts,
-                overrideFontId = item.overrideFontId,
-                overrideScale = item.overrideScale
-            )
             val formattedLabel = TypographyResolver.formatText(
                 raw = item.label,
-                slotCase = slotConfig.textCase,
+                slotCase = if (isFocused) state.prefs.activeDialSlot.textCase else state.prefs.restingDialSlot.textCase,
                 overrideCase = item.overrideCase
             )
 
@@ -230,6 +262,7 @@ fun PrecisionBezelRenderer(
                     .fillMaxWidth()
                     .padding(horizontal = 24.dp)
                     .graphicsLayer {
+                        transformOrigin = TransformOrigin(if (isRight) 1f else 0f, 0.5f)
                         this.translationY = translateY
                         this.translationX = translateX
                         this.scaleX = scale
@@ -247,26 +280,27 @@ fun PrecisionBezelRenderer(
                             if (item is DialItem.SoloApp) onLongPressApp(item.app)
                         }
                     )
-                    .padding(vertical = 6.dp),
+                    .padding(vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = if (isRight) Arrangement.End else Arrangement.Start
             ) {
                 if (chrome != ChromeDensity.AIR) {
-                    val chamberDot = if (isFocused) "●" else "○"
+                    val chamberDot = if (focusCurve > 0.6f) "●" else "○"
                     val indexStr = item.indexNumber.toString().padStart(2, '0')
                     Text(
                         text = "$chamberDot $indexStr",
-                        color = if (isFocused) palette.accent else palette.resting,
+                        color = indexColor,
                         fontSize = 11.sp
                     )
                     Spacer(Modifier.width(10.dp))
                 }
 
-                SplitFlapText(
+                Text(
                     text = formattedLabel,
-                    style = textStyle,
+                    style = baseStyle,
                     color = slotColor,
-                    animationStyle = state.prefs.flapAnimationStyle
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
 
                 if (item.unreadCount > 0) {
@@ -280,14 +314,14 @@ fun PrecisionBezelRenderer(
             }
         }
 
-        // Inline Expanded Folder Drawer Overlay (smoothly expands below center reticle)
+        // Inline Expanded Folder Drawer Overlay
         AnimatedVisibility(
             visible = expandedFolder != null,
             enter = expandVertically() + fadeIn(),
             exit = shrinkVertically() + fadeOut(),
             modifier = Modifier
                 .align(Alignment.Center)
-                .padding(top = 84.dp, start = 28.dp, end = 28.dp)
+                .padding(top = 86.dp, start = 28.dp, end = 28.dp)
         ) {
             if (expandedFolder != null) {
                 val folderSlotStyle = TypographyResolver.resolveStyle(

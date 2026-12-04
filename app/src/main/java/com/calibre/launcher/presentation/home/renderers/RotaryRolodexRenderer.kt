@@ -21,14 +21,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.calibre.launcher.data.db.AppEntity
@@ -39,14 +42,15 @@ import com.calibre.launcher.domain.rotary.RotaryPhysicsEngine
 import com.calibre.launcher.domain.typography.TypographyResolver
 import com.calibre.launcher.presentation.DialItem
 import com.calibre.launcher.presentation.MainUiState
-import com.calibre.launcher.presentation.home.components.SplitFlapText
 import kotlin.math.abs
+import kotlin.math.exp
 import kotlin.math.roundToInt
+import kotlin.math.sin
 
 /**
  * Renderer C: Rotary Rolodex (Perspective Split-Flap Drum).
- * Smooth continuous 3D drum rotation using fractional graphicsLayer { rotationX; translationY }
- * and VelocityTracker fling inertia.
+ * True 3D cylindrical drum projection with continuous Gaussian size/color bloom
+ * and uninterrupted VelocityTracker fling inertia.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -60,9 +64,13 @@ fun RotaryRolodexRenderer(
     modifier: Modifier = Modifier
 ) {
     val items = state.dialItems
+    val currentItems by rememberUpdatedState(items)
+    val currentOnActiveChanged by rememberUpdatedState(onActiveIndexChanged)
+
     val density = LocalDensity.current
-    val cardSpacingPx = with(density) { 64.dp.toPx() }
-    val physics = remember(cardSpacingPx) { RotaryPhysicsEngine(detentSpacingPx = cardSpacingPx * 1.4f) }
+    val drumRadiusPx = with(density) { 230.dp.toPx() }
+    val detentPx = with(density) { 80.dp.toPx() }
+    val physics = remember(detentPx) { RotaryPhysicsEngine(detentSpacingPx = detentPx) }
     var renderOffset by remember { mutableFloatStateOf(state.activeDialIndex.toFloat()) }
     var isDragging by remember { mutableStateOf(false) }
 
@@ -80,9 +88,9 @@ fun RotaryRolodexRenderer(
                 val stillMoving = withFrameNanos { frameNanos ->
                     val dtSec = if (lastNanos == 0L) 1f / 60f else (frameNanos - lastNanos) / 1_000_000_000f
                     lastNanos = frameNanos
-                    val (moving, crossed) = physics.stepFrame(items.size, dtSec)
+                    val (moving, crossed) = physics.stepFrame(currentItems.size, dtSec)
                     renderOffset = physics.offsetSlots
-                    if (crossed != null) onActiveIndexChanged(crossed)
+                    if (crossed != null) currentOnActiveChanged(crossed)
                     moving
                 }
                 if (!stillMoving) break
@@ -100,10 +108,16 @@ fun RotaryRolodexRenderer(
         return
     }
 
+    val baseStyle = TypographyResolver.resolveStyle(
+        slot = state.prefs.restingDialSlot,
+        fontManager = fontManager,
+        importedFonts = state.importedFonts
+    )
+
     Box(
         modifier = modifier
             .fillMaxSize()
-            .pointerInput(items.size) {
+            .pointerInput(Unit) {
                 val velocityTracker = VelocityTracker()
                 detectVerticalDragGestures(
                     onDragStart = {
@@ -118,9 +132,12 @@ fun RotaryRolodexRenderer(
                     onVerticalDrag = { change, dragAmount ->
                         change.consume()
                         velocityTracker.addPosition(change.uptimeMillis, change.position)
-                        val crossed = physics.onDragDelta(dragAmount, items.size)
-                        renderOffset = physics.offsetSlots
-                        if (crossed != null) onActiveIndexChanged(crossed)
+                        val count = currentItems.size
+                        if (count > 0) {
+                            val crossed = physics.onDragDelta(dragAmount, count)
+                            renderOffset = physics.offsetSlots
+                            if (crossed != null) currentOnActiveChanged(crossed)
+                        }
                     }
                 )
             }
@@ -136,30 +153,25 @@ fun RotaryRolodexRenderer(
             val absDelta = abs(delta)
             if (absDelta > 3.5f) continue
 
-            val isFocused = absDelta < 0.5f
-            val tiltDeg = (delta * -18f).coerceIn(-62f, 62f)
-            val scaleX = (1f - absDelta * 0.08f).coerceIn(0.72f, 1f)
-            val alpha = (1f - absDelta * 0.24f).coerceIn(0.18f, 1f)
+            val focusCurve = exp(-(delta * delta) * 1.15f)
+            val theta = (delta * 0.34f).coerceIn(-1.25f, 1.25f)
+            val translateY = drumRadiusPx * sin(theta)
+            val tiltDeg = (delta * -22f).coerceIn(-68f, 68f)
+            val scale = 0.78f + 0.30f * focusCurve
+            val alpha = (0.18f + 0.82f * (1f - (absDelta / 3.5f)).coerceIn(0f, 1f))
 
-            val slotConfig = if (isFocused) state.prefs.activeDialSlot else state.prefs.restingDialSlot
-            val style = TypographyResolver.resolveStyle(
-                slot = slotConfig,
-                fontManager = fontManager,
-                importedFonts = state.importedFonts,
-                overrideFontId = item.overrideFontId,
-                overrideScale = item.overrideScale
-            )
-            val color = ColorResolver.resolveSlotColor(
+            val color = ColorResolver.resolveContinuousSlotColor(
                 palette = palette,
                 colorMode = state.prefs.colorMode,
-                isActive = isFocused,
+                focusFactor = focusCurve,
                 normalizedArcPosition = (delta / 3f).coerceIn(-1f, 1f),
                 normalizedListPosition = item.indexNumber.toFloat() / items.size,
                 overrideColorHex = item.overrideColorHex
             )
+            val borderColor = lerp(palette.resting.copy(alpha = 0.35f), palette.accent, focusCurve)
             val label = TypographyResolver.formatText(
                 raw = item.label,
-                slotCase = slotConfig.textCase,
+                slotCase = if (absDelta < 0.5f) state.prefs.activeDialSlot.textCase else state.prefs.restingDialSlot.textCase,
                 overrideCase = item.overrideCase
             )
             val isExpanded = item is DialItem.Folder && state.expandedFolderId == item.folder.id
@@ -168,18 +180,19 @@ fun RotaryRolodexRenderer(
                 modifier = Modifier
                     .fillMaxWidth()
                     .graphicsLayer {
-                        cameraDistance = 16f * density.density
-                        translationY = delta * cardSpacingPx
+                        cameraDistance = 14f * density.density
+                        translationY = translateY
                         rotationX = if (isExpanded) 0f else tiltDeg
-                        this.scaleX = if (isExpanded) 1f else scaleX
+                        this.scaleX = if (isExpanded) 1f else scale
+                        this.scaleY = if (isExpanded) 1f else scale
                         this.alpha = if (isExpanded) 1f else alpha
                     }
-                    .background(palette.bg.copy(alpha = if (isExpanded) 0.96f else 0.85f))
+                    .background(palette.bg.copy(alpha = if (isExpanded) 0.96f else 0.88f))
                     .then(
                         if (chrome != ChromeDensity.AIR) {
                             Modifier.border(
-                                width = if (isFocused) 1.5.dp else 0.75.dp,
-                                color = if (isFocused) palette.accent else palette.resting.copy(alpha = 0.45f)
+                                width = (0.75f + 1.0f * focusCurve).dp,
+                                color = borderColor
                             )
                         } else {
                             Modifier
@@ -196,7 +209,7 @@ fun RotaryRolodexRenderer(
                             if (item is DialItem.SoloApp) onLongPressApp(item.app)
                         }
                     )
-                    .padding(horizontal = 14.dp, vertical = if (isFocused) 12.dp else 8.dp)
+                    .padding(horizontal = 14.dp, vertical = 11.dp)
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -206,17 +219,18 @@ fun RotaryRolodexRenderer(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (chrome != ChromeDensity.AIR) {
                             Text(
-                                text = "${if (isFocused) "●" else "○"} ${item.indexNumber.toString().padStart(2, '0')}",
-                                color = if (isFocused) palette.accent else palette.resting,
+                                text = "${if (focusCurve > 0.6f) "●" else "○"} ${item.indexNumber.toString().padStart(2, '0')}",
+                                color = lerp(palette.resting, palette.accent, focusCurve),
                                 fontSize = 11.sp
                             )
                             Spacer(Modifier.width(10.dp))
                         }
-                        SplitFlapText(
+                        Text(
                             text = label,
-                            style = style,
+                            style = baseStyle,
                             color = color,
-                            animationStyle = state.prefs.flapAnimationStyle
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
 

@@ -65,6 +65,51 @@ object ColorResolver {
     }
 
     /**
+     * Smoothly resolves the foreground color of a dial slot using a continuous
+     * [focusFactor] in [0f..1f] (1f at center detent, 0f at periphery) so color
+     * blooms organically as items glide into focus.
+     */
+    fun resolveContinuousSlotColor(
+        palette: ResolvedPalette,
+        colorMode: ColorMode,
+        focusFactor: Float,
+        normalizedArcPosition: Float, // -1f..1f
+        normalizedListPosition: Float, // 0f..1f
+        overrideColorHex: String?
+    ): Color {
+        val f = focusFactor.coerceIn(0f, 1f)
+        if (!overrideColorHex.isNullOrBlank()) {
+            val override = parseHex(overrideColorHex, palette.active)
+            return lerp(lerp(palette.resting, override, 0.45f), override, f)
+        }
+
+        return when (colorMode) {
+            ColorMode.MONOCHROME_ACCENT -> {
+                lerp(palette.resting, palette.active, f)
+            }
+
+            ColorMode.PER_CATEGORY -> {
+                val peripheral = lerp(palette.resting, palette.accent, 0.35f)
+                lerp(peripheral, palette.active, f)
+            }
+
+            ColorMode.ARC_GRADIENT_POSITION -> {
+                val t = ((normalizedArcPosition + 1f) / 2f).coerceIn(0f, 1f)
+                val wave = lerp(palette.accent, palette.accent2, t)
+                val peripheral = lerp(palette.resting, wave, 0.72f)
+                lerp(peripheral, palette.active, f)
+            }
+
+            ColorMode.ARC_GRADIENT_LIST -> {
+                val t = normalizedListPosition.coerceIn(0f, 1f)
+                val wave = lerp(palette.accent, palette.accent2, t)
+                val peripheral = lerp(palette.resting, wave, 0.72f)
+                lerp(peripheral, palette.active, f)
+            }
+        }
+    }
+
+    /**
      * Resolves the foreground color of a dial slot based on the active [ColorMode],
      * optional per-item/category override hex, and slot position.
      */
@@ -75,35 +120,14 @@ object ColorResolver {
         normalizedArcPosition: Float, // -1f..1f
         normalizedListPosition: Float, // 0f..1f
         overrideColorHex: String?
-    ): Color {
-        if (!overrideColorHex.isNullOrBlank()) {
-            val override = parseHex(overrideColorHex, palette.active)
-            return if (isActive) override else lerp(palette.resting, override, 0.45f)
-        }
-
-        return when (colorMode) {
-            ColorMode.MONOCHROME_ACCENT -> {
-                if (isActive) palette.active else palette.resting
-            }
-
-            ColorMode.PER_CATEGORY -> {
-                if (isActive) palette.active
-                else lerp(palette.resting, palette.accent, 0.25f)
-            }
-
-            ColorMode.ARC_GRADIENT_POSITION -> {
-                val t = ((normalizedArcPosition + 1f) / 2f).coerceIn(0f, 1f)
-                val wave = lerp(palette.accent, palette.accent2, t)
-                if (isActive) palette.active else lerp(palette.resting, wave, 0.55f)
-            }
-
-            ColorMode.ARC_GRADIENT_LIST -> {
-                val t = normalizedListPosition.coerceIn(0f, 1f)
-                val wave = lerp(palette.accent, palette.accent2, t)
-                if (isActive) palette.active else lerp(palette.resting, wave, 0.55f)
-            }
-        }
-    }
+    ): Color = resolveContinuousSlotColor(
+        palette = palette,
+        colorMode = colorMode,
+        focusFactor = if (isActive) 1f else 0f,
+        normalizedArcPosition = normalizedArcPosition,
+        normalizedListPosition = normalizedListPosition,
+        overrideColorHex = overrideColorHex
+    )
 
     fun relativeLuminance(hex: String): Double {
         val c = parseHex(hex)
