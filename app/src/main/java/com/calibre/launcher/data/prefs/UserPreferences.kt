@@ -1,0 +1,101 @@
+package com.calibre.launcher.data.prefs
+
+enum class Handedness { RIGHT, LEFT }
+
+enum class DialLayout {
+    PRECISION_BEZEL,
+    DUAL_RING_CHRONOMETER,
+    ROTARY_ROLODEX
+}
+
+enum class ChromeDensity {
+    AIR,
+    PRECISION,
+    INSTRUMENT
+}
+
+enum class ColorMode {
+    MONOCHROME_ACCENT,
+    PER_CATEGORY,
+    ARC_GRADIENT_POSITION,
+    ARC_GRADIENT_LIST
+}
+
+enum class BackgroundSurface {
+    SOLID_CANVAS,
+    SYSTEM_WALLPAPER
+}
+
+enum class FlapAnimationStyle {
+    SPLIT_FLAP_3D,
+    ODOMETER_ROLL,
+    INSTANT_SNAP
+}
+
+enum class HapticLevel {
+    OFF,
+    SUBTLE,
+    CRISP
+}
+
+enum class TextCaseMode {
+    UPPERCASE,
+    LOWERCASE,
+    TITLE,
+    AS_IS
+}
+
+data class TypographySlotConfig(
+    val fontId: String,
+    val sizeSp: Float,
+    val weight: Int,
+    val letterSpacingEm: Float,
+    val textCase: TextCaseMode
+)
+
+data class UserPreferences(
+    val activeThemeId: String = "red_gospel",
+    val colorMode: ColorMode = ColorMode.MONOCHROME_ACCENT,
+    val backgroundSurface: BackgroundSurface = BackgroundSurface.SOLID_CANVAS,
+    val wallpaperScrimAlpha: Float = 0.55f,
+    val wallpaperBlurRadius: Float = 0f,
+    val handedness: Handedness = Handedness.RIGHT,
+    val activeLayout: DialLayout = DialLayout.PRECISION_BEZEL,
+    val chromeDensity: ChromeDensity = ChromeDensity.PRECISION,
+    val stealthIdle: Boolean = false,
+    val autoLaunchSingleSearchMatch: Boolean = false,
+    val flapAnimationStyle: FlapAnimationStyle = FlapAnimationStyle.SPLIT_FLAP_3D,
+    val hapticLevel: HapticLevel = HapticLevel.CRISP,
+    val synthClickAudioEnabled: Boolean = false, // OFF by default per spec
+    val showWorkProfile: Boolean = true,
+    val onboardingCompleted: Boolean = false,
+    // 4 Global Typography Slots (completely independent from Color Themes)
+    val headerSlot: TypographySlotConfig = TypographySlotConfig(
+        fontId = "studio_mono",
+        sizeSp = 11f,
+        weight = 500,
+        letterSpacingEm = 0.12f,
+        textCase = TextCaseMode.UPPERCASE
+    ),
+    val activeDialSlot: TypographySlotConfig = TypographySlotConfig(
+        fontId = "studio_sans_display",
+        sizeSp = 24f,
+        weight = 700,
+        letterSpacingEm = 0.04f,
+        textCase = TextCaseMode.UPPERCASE
+    ),
+    val restingDialSlot: TypographySlotConfig = TypographySlotConfig(
+        fontId = "studio_sans",
+        sizeSp = 16f,
+        weight = 400,
+        letterSpacingEm = 0.02f,
+        textCase = TextCaseMode.LOWERCASE
+    ),
+    val folderRowSlot: TypographySlotConfig = TypographySlotConfig(
+        fontId = "studio_mono",
+        sizeSp = 15f,
+        weight = 500,
+        letterSpacingEm = 0.06f,
+        textCase = TextCaseMode.UPPERCASE
+    )
+)

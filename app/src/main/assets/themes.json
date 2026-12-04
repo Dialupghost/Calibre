@@ -1,0 +1,336 @@
+{
+  "app": "Calibre",
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-03",
+  "rules": {
+    "colorsOnly": true,
+    "neverModifiesFontsOrSizesOrChrome": true,
+    "minActiveContrastRatio": 7.0
+  },
+  "collections": [
+    {
+      "code": "A",
+      "title": "A · Red Ink & Ruin",
+      "themes": [
+        {
+          "id": "red_gospel",
+          "name": "Red Gospel",
+          "subtitle": "Ink collage, bone-white type, blood-red cut",
+          "bg": "#070707",
+          "resting": "#6E6A6F",
+          "active": "#F4F0EA",
+          "accent": "#E1062C",
+          "accent2": null,
+          "showcaseMode": "Per-Category / Accent"
+        },
+        {
+          "id": "final_broadsheet",
+          "name": "Final Broadsheet",
+          "subtitle": "A last-run paper, black ink and stamp red",
+          "bg": "#EDE8DE",
+          "resting": "#6B6560",
+          "active": "#0D0D0D",
+          "accent": "#C9182B",
+          "accent2": null,
+          "showcaseMode": "Monochrome + Accent"
+        },
+        {
+          "id": "velvet_wound",
+          "name": "Velvet Wound",
+          "subtitle": "Oxblood seal, black plum, antique ivory",
+          "bg": "#0E080A",
+          "resting": "#6B585E",
+          "active": "#EFE5DC",
+          "accent": "#C2203F",
+          "accent2": null,
+          "showcaseMode": "Monochrome + Accent"
+        },
+        {
+          "id": "acid_mercy",
+          "name": "Acid Mercy",
+          "subtitle": "Corroded iron, rust and warning lime",
+          "bg": "#0C0B0A",
+          "resting": "#7A5E4B",
+          "active": "#D95D24",
+          "accent": "#D4FF00",
+          "accent2": null,
+          "showcaseMode": "Per-Category"
+        }
+      ]
+    },
+    {
+      "code": "B",
+      "title": "B · The Midnight Screen",
+      "themes": [
+        {
+          "id": "the_last_screening",
+          "name": "The Last Screening",
+          "subtitle": "VHS horror credits in neon",
+          "bg": "#0B0512",
+          "resting": "#6A4A8C",
+          "active": "#FF2A85",
+          "accent": "#39FF14",
+          "accent2": "#B04BFF",
+          "showcaseMode": "Per-Category / Gradient"
+        },
+        {
+          "id": "something_behind_the_glass",
+          "name": "Something Behind the Glass",
+          "subtitle": "Haunted scope, swamp green and violet",
+          "bg": "#060D09",
+          "resting": "#3C5E52",
+          "active": "#4CFF50",
+          "accent": "#A855F7",
+          "accent2": null,
+          "showcaseMode": "Arc Gradient Wave"
+        },
+        {
+          "id": "the_orchard_at_3_am",
+          "name": "The Orchard at 3 A.M.",
+          "subtitle": "Magenta, bruised plum, toxic green",
+          "bg": "#09040E",
+          "resting": "#6B4C85",
+          "active": "#FF3B9A",
+          "accent": "#39FF88",
+          "accent2": "#9D4EDD",
+          "showcaseMode": "Arc Gradient Wave"
+        },
+        {
+          "id": "nocturne_for_the_unburied",
+          "name": "Nocturne for the Unburied",
+          "subtitle": "Eclipse smoke and ember red",
+          "bg": "#0A0406",
+          "resting": "#6B5359",
+          "active": "#FF6B35",
+          "accent": "#D90429",
+          "accent2": null,
+          "showcaseMode": "Arc Gradient Wave"
+        },
+        {
+          "id": "a_pale_frequency",
+          "name": "A Pale Frequency",
+          "subtitle": "Moonlit stone, bone mist, spectral teal",
+          "bg": "#090C10",
+          "resting": "#5F6E7E",
+          "active": "#DCE6F1",
+          "accent": "#5EEAD4",
+          "accent2": null,
+          "showcaseMode": "Monochrome + Accent"
+        }
+      ]
+    },
+    {
+      "code": "C",
+      "title": "C · Monochrome Studies",
+      "themes": [
+        {
+          "id": "blackout_psalm",
+          "name": "Blackout Psalm",
+          "subtitle": "True black against razor white",
+          "bg": "#000000",
+          "resting": "#555555",
+          "active": "#FFFFFF",
+          "accent": "#FFFFFF",
+          "accent2": null,
+          "showcaseMode": "Monochrome"
+        },
+        {
+          "id": "ashes_in_the_margins",
+          "name": "Ashes in the Margins",
+          "subtitle": "Graphite, warm film grain, parchment",
+          "bg": "#121110",
+          "resting": "#68635C",
+          "active": "#ECE4D6",
+          "accent": "#ECE4D6",
+          "accent2": null,
+          "showcaseMode": "Monochrome"
+        },
+        {
+          "id": "silver_afterimage",
+          "name": "Silver Afterimage",
+          "subtitle": "Cool darkroom print, metallic silver",
+          "bg": "#0D1014",
+          "resting": "#5D6773",
+          "active": "#E6EDF5",
+          "accent": "#E6EDF5",
+          "accent2": null,
+          "showcaseMode": "Monochrome"
+        },
+        {
+          "id": "the_quiet_between",
+          "name": "The Quiet Between",
+          "subtitle": "A measured ladder of charcoal and ash",
+          "bg": "#0F0F0F",
+          "resting": "#5A5A5A",
+          "active": "#F5F5F5",
+          "accent": "#A8A8A8",
+          "accent2": null,
+          "showcaseMode": "Monochrome"
+        },
+        {
+          "id": "white_noise",
+          "name": "White Noise",
+          "subtitle": "Bright paper with hard black ink",
+          "bg": "#F3F2EE",
+          "resting": "#8C8A84",
+          "active": "#111111",
+          "accent": "#111111",
+          "accent2": null,
+          "showcaseMode": "Monochrome"
+        }
+      ]
+    },
+    {
+      "code": "D",
+      "title": "D · Neon After Dark",
+      "themes": [
+        {
+          "id": "static_in_the_veins",
+          "name": "Static in the Veins",
+          "subtitle": "Wet-street cyan and hot magenta",
+          "bg": "#05060F",
+          "resting": "#3F5078",
+          "active": "#00F0FF",
+          "accent": "#FF2BD6",
+          "accent2": null,
+          "showcaseMode": "Per-Category / Gradient"
+        },
+        {
+          "id": "sodium_confessional",
+          "name": "Sodium Confessional",
+          "subtitle": "Acid yellow, black and electric blue",
+          "bg": "#08080A",
+          "resting": "#6E6D3C",
+          "active": "#FCEE0A",
+          "accent": "#00E5FF",
+          "accent2": null,
+          "showcaseMode": "Monochrome + Accent"
+        },
+        {
+          "id": "last_light_wrong_city",
+          "name": "Last Light, Wrong City",
+          "subtitle": "A synthwave horizon in orange and pink",
+          "bg": "#120822",
+          "resting": "#7A4C9E",
+          "active": "#FF9E3D",
+          "accent": "#FF2E97",
+          "accent2": "#7DF9FF",
+          "showcaseMode": "Arc Gradient Wave"
+        },
+        {
+          "id": "electric_reliquary",
+          "name": "Electric Reliquary",
+          "subtitle": "Ice-white text, cyan signal, crimson alarm",
+          "bg": "#07080C",
+          "resting": "#505A68",
+          "active": "#E5F9FF",
+          "accent": "#FF1744",
+          "accent2": "#00E5FF",
+          "showcaseMode": "Per-Category"
+        }
+      ]
+    },
+    {
+      "code": "E",
+      "title": "E · Pastels with Teeth",
+      "themes": [
+        {
+          "id": "bitten_frosting",
+          "name": "Bitten Frosting",
+          "subtitle": "Candy pink, mint and violet on near-black",
+          "bg": "#0F0D14",
+          "resting": "#746E88",
+          "active": "#F8C8DC",
+          "accent": "#B8F2E6",
+          "accent2": "#CDB4FF",
+          "showcaseMode": "Per-Category"
+        },
+        {
+          "id": "pink_on_porcelain",
+          "name": "Pink on Porcelain",
+          "subtitle": "Bubblegum accent on warm pale paper",
+          "bg": "#FFF5FA",
+          "resting": "#B3A2C9",
+          "active": "#3B2F4A",
+          "accent": "#FF6FB5",
+          "accent2": null,
+          "showcaseMode": "Monochrome + Accent"
+        },
+        {
+          "id": "moss_on_porcelain",
+          "name": "Moss on Porcelain",
+          "subtitle": "Cream paper, sage and softened green",
+          "bg": "#F4F1E6",
+          "resting": "#A3B18A",
+          "active": "#2F3A2A",
+          "accent": "#5FA86A",
+          "accent2": null,
+          "showcaseMode": "Monochrome + Accent"
+        },
+        {
+          "id": "gentle_disorder",
+          "name": "Gentle Disorder",
+          "subtitle": "Peach, lilac and pale green on plum",
+          "bg": "#17121C",
+          "resting": "#85758F",
+          "active": "#FFD6A5",
+          "accent": "#CAFFBF",
+          "accent2": "#BDB2FF",
+          "showcaseMode": "Arc Gradient Wave"
+        }
+      ]
+    },
+    {
+      "code": "F",
+      "title": "F · Borrowed Light",
+      "themes": [
+        {
+          "id": "borrowed_light",
+          "name": "Borrowed Light",
+          "subtitle": "An adaptive palette drawn from system wallpaper",
+          "bg": "#101014",
+          "resting": "#6C6C78",
+          "active": "#F2F2F7",
+          "accent": "#8AB4FF",
+          "accent2": null,
+          "showcaseMode": "Dynamic Adaptive",
+          "isDynamic": true
+        }
+      ]
+    }
+  ],
+  "randomGenerator": {
+    "moods": [
+      { "id": "pop", "label": "Loud pop (attitude accents)" },
+      { "id": "ladder", "label": "Muted grey ladder" },
+      { "id": "neon", "label": "Neon pair on dark" },
+      { "id": "pastel", "label": "Pastel" },
+      { "id": "any", "label": "Surprise me" }
+    ],
+    "toskovatNameGenerator": {
+      "templates": [
+        "{noun} in the {place}",
+        "The {noun} at {hour}",
+        "{sub} on {surf}",
+        "Nocturne for the {pl}",
+        "A {adj} {obj}",
+        "{adj} {obj}",
+        "Last {noun}, {city}",
+        "Something Behind the {surf}",
+        "{adj} {noun} at {hour}",
+        "Forgive Me in {sub}"
+      ],
+      "wordBanks": {
+        "noun": ["Static", "Ashes", "Incense", "Mercy", "Lipstick", "Frost", "Salt", "Velvet", "Gasoline", "Milk", "Teeth", "Glass", "Smoke", "Ink", "Wax", "Fever", "Chalk", "Rust", "Honey", "Prayer", "Vesper", "Signal"],
+        "place": ["Margins", "Hallway", "Altar", "Orchard", "Basement", "Vending Glow", "Darkroom", "Backseat", "Porch Light", "Gutter", "Chapel", "Waiting Room", "Payphone", "Vestibule", "Corridor"],
+        "hour": ["2:14 A.M.", "3 A.M.", "4 A.M.", "Last Call", "Low Tide", "First Bell", "Curfew", "Dusk", "Closing Time"],
+        "adj": ["Pale", "Bruised", "Hollow", "Bitter", "Polite", "Unmailed", "Forgiven", "Cold", "Borrowed", "Sodium", "Quiet", "Silver", "Wet", "Electric", "Broken", "Faded", "Sacred", "Rotten", "Bleached"],
+        "sub": ["Sugar", "Rust", "Cinder", "Moss", "Blush", "Blood", "Tallow", "Chlorine", "Mint", "Chrome", "Soot", "Plum", "Lace"],
+        "surf": ["Porcelain", "Newsprint", "Asphalt", "Tin", "Linen", "Velvet", "Tile", "Formica", "Stone", "Glass"],
+        "pl": ["Unburied", "Sleepless", "Uninvited", "Forgotten", "Unforgiven", "Latecomers", "Strangers", "Witnesses"],
+        "obj": ["Confession", "Alibi", "Psalm", "Frequency", "Reliquary", "Afterimage", "Gospel", "Lullaby", "Requiem", "Eulogy", "Screening", "Receipt", "Souvenir", "Hymn", "Obituary", "Sermon", "Telegram"],
+        "city": ["Wrong City", "Dead Channel", "Empty Station", "Borrowed Coat", "Silent Room", "Open Window", "Half Light"]
+      }
+    }
+  }
+}

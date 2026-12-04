@@ -1,0 +1,404 @@
+package com.calibre.launcher.presentation.home
+
+import android.content.Intent
+import android.content.IntentFilter
+import android.os.BatteryManager
+import android.os.Build
+import android.os.SystemClock
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.calibre.launcher.data.font.FontManager
+import com.calibre.launcher.data.prefs.BackgroundSurface
+import com.calibre.launcher.data.prefs.ChromeDensity
+import com.calibre.launcher.data.prefs.DialLayout
+import com.calibre.launcher.domain.gesture.GestureArbitrator
+import com.calibre.launcher.domain.typography.TypographyResolver
+import com.calibre.launcher.presentation.AppSurface
+import com.calibre.launcher.presentation.MainIntent
+import com.calibre.launcher.presentation.MainUiState
+import com.calibre.launcher.presentation.home.renderers.DualRingChronometerRenderer
+import com.calibre.launcher.presentation.home.renderers.PrecisionBezelRenderer
+import com.calibre.launcher.presentation.home.renderers.RotaryRolodexRenderer
+import kotlinx.coroutines.delay
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun HomeScreen(
+    state: MainUiState,
+    fontManager: FontManager,
+    onIntent: (MainIntent) -> Unit
+) {
+    val context = LocalContext.current
+    val palette = state.palette
+    val chrome = state.prefs.chromeDensity
+
+    // Live telemetry clock & battery
+    var timeText by remember { mutableStateOf("") }
+    var dateText by remember { mutableStateOf("") }
+    var batteryPct by remember { mutableIntStateOf(100) }
+
+    LaunchedEffect(Unit) {
+        val timeFmt = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
+        val dateFmt = SimpleDateFormat("EEE dd MMM", Locale.getDefault())
+        while (true) {
+            val now = Date()
+            timeText = timeFmt.format(now)
+            dateText = dateFmt.format(now).uppercase(Locale.getDefault())
+            val batIntent = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+            val level = batIntent?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
+            val scale = batIntent?.getIntExtra(BatteryManager.EXTRA_SCALE, 100) ?: 100
+            if (level >= 0 && scale > 0) batteryPct = (level * 100) / scale
+            delay(1000L)
+        }
+    }
+
+    val canvasBackground = when (state.prefs.backgroundSurface) {
+        BackgroundSurface.SOLID_CANVAS -> palette.bg
+        BackgroundSurface.SYSTEM_WALLPAPER -> palette.bg.copy(alpha = state.prefs.wallpaperScrimAlpha)
+    }
+
+    val headerStyle = TypographyResolver.resolveStyle(
+        slot = state.prefs.headerSlot,
+        fontManager = fontManager,
+        importedFonts = state.importedFonts
+    )
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(canvasBackground)
+            .statusBarsPadding()
+            .navigationBarsPadding()
+    ) {
+        // Top Telemetry Header
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 12.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(text = timeText, style = headerStyle, color = palette.active)
+                Text(text = "BAT $batteryPct%", style = headerStyle, color = palette.resting)
+            }
+            Spacer(Modifier.height(2.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(text = dateText, style = headerStyle, color = palette.resting)
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(
+                        text = if (state.isAllAppsMode) "DIAL" else "ALL",
+                        style = headerStyle,
+                        color = palette.accent,
+                        modifier = Modifier.clickable { onIntent(MainIntent.ToggleAllAppsMode) }
+                    )
+                    Text(
+                        text = "ORG",
+                        style = headerStyle,
+                        color = palette.resting,
+                        modifier = Modifier.clickable { onIntent(MainIntent.OpenSurface(AppSurface.ORGANIZER)) }
+                    )
+                    Text(
+                        text = "CAL·${state.dialItems.size.toString().padStart(2, '0')}",
+                        style = headerStyle,
+                        color = palette.accent,
+                        modifier = Modifier.clickable { onIntent(MainIntent.OpenSurface(AppSurface.THEME_STUDIO)) }
+                    )
+                }
+            }
+            if (chrome != ChromeDensity.AIR) {
+                Spacer(Modifier.height(8.dp))
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(1.dp)
+                        .background(palette.resting.copy(alpha = 0.35f))
+                )
+            }
+        }
+
+        // Main Center Canvas: Either Dial Mode Morph (A-Z + Search) or Active Pluggable Renderer
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+        ) {
+            if (state.isAllAppsMode) {
+                AllAppsMorphView(
+                    state = state,
+                    fontManager = fontManager,
+                    onIntent = onIntent
+                )
+            } else {
+                when (state.prefs.activeLayout) {
+                    DialLayout.PRECISION_BEZEL -> PrecisionBezelRenderer(
+                        state = state,
+                        fontManager = fontManager,
+                        onActiveIndexChanged = { onIntent(MainIntent.SetActiveDialIndex(it)) },
+                        onLaunchApp = { onIntent(MainIntent.LaunchApp(it)) },
+                        onToggleFolder = { onIntent(MainIntent.ToggleFolder(it)) },
+                        onLongPressApp = { onIntent(MainIntent.OpenAppActionSheet(it)) }
+                    )
+
+                    DialLayout.DUAL_RING_CHRONOMETER -> DualRingChronometerRenderer(
+                        state = state,
+                        fontManager = fontManager,
+                        onActiveIndexChanged = { onIntent(MainIntent.SetActiveDialIndex(it)) },
+                        onLaunchApp = { onIntent(MainIntent.LaunchApp(it)) },
+                        onToggleFolder = { onIntent(MainIntent.ToggleFolder(it)) },
+                        onLongPressApp = { onIntent(MainIntent.OpenAppActionSheet(it)) }
+                    )
+
+                    DialLayout.ROTARY_ROLODEX -> RotaryRolodexRenderer(
+                        state = state,
+                        fontManager = fontManager,
+                        onActiveIndexChanged = { onIntent(MainIntent.SetActiveDialIndex(it)) },
+                        onLaunchApp = { onIntent(MainIntent.LaunchApp(it)) },
+                        onToggleFolder = { onIntent(MainIntent.ToggleFolder(it)) },
+                        onLongPressApp = { onIntent(MainIntent.OpenAppActionSheet(it)) }
+                    )
+                }
+            }
+        }
+
+        // Safe Bottom Strip above navigationBarsPadding(): Secret Sticky Handedness Flip
+        StickyHandednessFlipStrip(
+            state = state,
+            onFlipTriggered = { onIntent(MainIntent.FlipHandednessSticky) }
+        )
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun AllAppsMorphView(
+    state: MainUiState,
+    fontManager: FontManager,
+    onIntent: (MainIntent) -> Unit
+) {
+    val palette = state.palette
+    val rowStyle = TypographyResolver.resolveStyle(
+        slot = state.prefs.folderRowSlot,
+        fontManager = fontManager,
+        importedFonts = state.importedFonts
+    )
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 20.dp)
+    ) {
+        LazyColumn(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            itemsIndexed(state.searchResults, key = { _, app -> app.componentKey }) { idx, app ->
+                val label = TypographyResolver.formatText(
+                    raw = if (app.isWorkProfile) "${app.displayName} [W]" else app.displayName,
+                    slotCase = state.prefs.folderRowSlot.textCase,
+                    overrideCase = app.overrideCase
+                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .combinedClickable(
+                            onClick = { onIntent(MainIntent.LaunchApp(app)) },
+                            onLongClick = { onIntent(MainIntent.OpenAppActionSheet(app)) }
+                        )
+                        .padding(vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = (idx + 1).toString().padStart(2, '0'),
+                        color = palette.resting,
+                        fontSize = 11.sp
+                    )
+                    Spacer(Modifier.width(12.dp))
+                    Text(
+                        text = label,
+                        style = rowStyle,
+                        color = palette.active,
+                        modifier = Modifier.weight(1f)
+                    )
+                    val unread = state.unreadCounts[app.packageName] ?: 0
+                    if (unread > 0) {
+                        Text("[$unread]", color = palette.accent2, fontSize = 11.sp)
+                    }
+                }
+            }
+        }
+
+        // Docked instant local search bar
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 10.dp)
+                .border(1.dp, palette.accent.copy(alpha = 0.7f))
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text("> ", color = palette.accent, fontSize = 14.sp)
+            Box(Modifier.weight(1f)) {
+                if (state.searchQuery.isEmpty()) {
+                    Text(
+                        text = "SEARCH APPS OR ALIASES...",
+                        color = palette.resting,
+                        fontSize = 13.sp
+                    )
+                }
+                BasicTextField(
+                    value = state.searchQuery,
+                    onValueChange = { onIntent(MainIntent.UpdateSearchQuery(it)) },
+                    singleLine = true,
+                    textStyle = rowStyle.copy(color = palette.active),
+                    cursorBrush = SolidColor(palette.accent),
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+            if (state.searchQuery.isNotEmpty()) {
+                Text(
+                    text = "CLR",
+                    color = palette.accent,
+                    fontSize = 11.sp,
+                    modifier = Modifier.clickable { onIntent(MainIntent.UpdateSearchQuery("")) }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun StickyHandednessFlipStrip(
+    state: MainUiState,
+    onFlipTriggered: () -> Unit
+) {
+    val palette = state.palette
+    var dragAccumX by remember { mutableFloatStateOf(0f) }
+    var holdStartMs by remember { mutableLongStateOf(0L) }
+    var chargeProgress by remember { mutableFloatStateOf(0f) }
+    var flippedThisGesture by remember { mutableStateOf(false) }
+
+    LaunchedEffect(holdStartMs, flippedThisGesture) {
+        if (holdStartMs > 0L && !flippedThisGesture) {
+            while (holdStartMs > 0L && !flippedThisGesture) {
+                val elapsed = SystemClock.elapsedRealtime() - holdStartMs
+                chargeProgress = GestureArbitrator.flipChargeProgress(elapsed)
+                if (chargeProgress >= 1f) {
+                    flippedThisGesture = true
+                    onFlipTriggered()
+                    break
+                }
+                delay(20L)
+            }
+        }
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(38.dp)
+            .pointerInput(state.prefs.handedness) {
+                detectHorizontalDragGestures(
+                    onDragStart = {
+                        dragAccumX = 0f
+                        holdStartMs = 0L
+                        chargeProgress = 0f
+                        flippedThisGesture = false
+                    },
+                    onDragEnd = {
+                        holdStartMs = 0L
+                        chargeProgress = 0f
+                    },
+                    onDragCancel = {
+                        holdStartMs = 0L
+                        chargeProgress = 0f
+                    },
+                    onHorizontalDrag = { change, dragAmount ->
+                        change.consume()
+                        dragAccumX += dragAmount
+                        if (GestureArbitrator.isFlipDirection(state.prefs.handedness, dragAccumX)) {
+                            if (holdStartMs == 0L) {
+                                holdStartMs = SystemClock.elapsedRealtime()
+                            }
+                        } else {
+                            holdStartMs = 0L
+                            chargeProgress = 0f
+                        }
+                    }
+                )
+            }
+            .padding(horizontal = 24.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        if (chargeProgress > 0f) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                val ticks = 8
+                val filled = (chargeProgress * ticks).toInt()
+                repeat(ticks) { i ->
+                    Text(
+                        text = if (i < filled) "●" else "○",
+                        color = if (i < filled) palette.accent else palette.resting,
+                        fontSize = 9.sp
+                    )
+                }
+            }
+        } else if (state.prefs.chromeDensity == ChromeDensity.INSTRUMENT) {
+            Text(
+                text = "HAND: ${state.prefs.handedness.name}",
+                color = palette.resting.copy(alpha = 0.5f),
+                fontSize = 9.sp
+            )
+        }
+    }
+}
