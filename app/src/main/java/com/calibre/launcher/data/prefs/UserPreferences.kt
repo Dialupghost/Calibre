@@ -65,7 +65,7 @@ data class UserPreferences(
     val stealthIdle: Boolean = false,
     val autoLaunchSingleSearchMatch: Boolean = false,
     val flapAnimationStyle: FlapAnimationStyle = FlapAnimationStyle.SPLIT_FLAP_3D,
-    val hapticLevel: HapticLevel = HapticLevel.CRISP,
+    val hapticLevel: HapticLevel = HapticLevel.SUBTLE,
     val synthClickAudioEnabled: Boolean = false, // OFF by default per spec
     val showWorkProfile: Boolean = true,
     val onboardingCompleted: Boolean = false,

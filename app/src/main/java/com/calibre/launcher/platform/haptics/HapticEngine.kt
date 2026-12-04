@@ -9,10 +9,11 @@ import android.os.VibratorManager
 import com.calibre.launcher.data.prefs.HapticLevel
 
 /**
- * Velocity-throttled mechanical haptic engine.
- * - API 31+: VibrationEffect.Composition micro-detents
- * - API 29-30: VibrationEffect.createPredefined(EFFECT_TICK / EFFECT_CLICK)
- * Throttled to >= 28ms between ticks so fast flings feel crisp rather than buzzy.
+ * Ultra-subtle, velocity-throttled mechanical haptic engine.
+ * - API 31+: Uses PRIMITIVE_LOW_TICK at very low amplitudes (0.12f / 0.24f)
+ *   for a whisper-light Swiss watch escapement feel rather than a heavy buzz.
+ * - API 29-30: Uses EFFECT_TICK.
+ * Throttled to >= 40ms between ticks so fast flings remain silky and refined.
  */
 class HapticEngine(context: Context) {
 
@@ -32,23 +33,17 @@ class HapticEngine(context: Context) {
         if (!v.hasVibrator()) return
 
         val now = SystemClock.elapsedRealtime()
-        if (now - lastTickAtMs < 28L) return
+        if (now - lastTickAtMs < 40L) return
         lastTickAtMs = now
 
-        val scale = if (level == HapticLevel.SUBTLE) 0.45f else 0.85f
-
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val scale = if (level == HapticLevel.SUBTLE) 0.12f else 0.24f
             val effect = VibrationEffect.startComposition()
-                .addPrimitive(VibrationEffect.Composition.PRIMITIVE_TICK, scale)
+                .addPrimitive(VibrationEffect.Composition.PRIMITIVE_LOW_TICK, scale)
                 .compose()
             v.vibrate(effect)
         } else {
-            val predefined = if (level == HapticLevel.SUBTLE) {
-                VibrationEffect.EFFECT_TICK
-            } else {
-                VibrationEffect.EFFECT_CLICK
-            }
-            v.vibrate(VibrationEffect.createPredefined(predefined))
+            v.vibrate(VibrationEffect.createPredefined(VibrationEffect.EFFECT_TICK))
         }
     }
 
@@ -57,15 +52,16 @@ class HapticEngine(context: Context) {
         val v = vibrator ?: return
         if (!v.hasVibrator()) return
 
-        val scale = if (level == HapticLevel.SUBTLE) 0.55f else 0.95f
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val primary = if (level == HapticLevel.SUBTLE) 0.18f else 0.32f
+            val secondary = if (level == HapticLevel.SUBTLE) 0.10f else 0.18f
             val effect = VibrationEffect.startComposition()
-                .addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, scale)
-                .addPrimitive(VibrationEffect.Composition.PRIMITIVE_TICK, scale * 0.7f, 38)
+                .addPrimitive(VibrationEffect.Composition.PRIMITIVE_LOW_TICK, primary)
+                .addPrimitive(VibrationEffect.Composition.PRIMITIVE_LOW_TICK, secondary, 42)
                 .compose()
             v.vibrate(effect)
         } else {
-            v.vibrate(VibrationEffect.createPredefined(VibrationEffect.EFFECT_DOUBLE_CLICK))
+            v.vibrate(VibrationEffect.createPredefined(VibrationEffect.EFFECT_TICK))
         }
     }
 }

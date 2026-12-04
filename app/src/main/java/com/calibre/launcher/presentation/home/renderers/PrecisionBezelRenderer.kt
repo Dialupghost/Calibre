@@ -1,5 +1,10 @@
 package com.calibre.launcher.presentation.home.renderers
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -23,11 +28,14 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.util.VelocityTracker
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.calibre.launcher.data.db.AppEntity
@@ -40,14 +48,14 @@ import com.calibre.launcher.domain.typography.TypographyResolver
 import com.calibre.launcher.presentation.DialItem
 import com.calibre.launcher.presentation.MainUiState
 import com.calibre.launcher.presentation.home.components.SplitFlapText
-import kotlinx.coroutines.delay
 import kotlin.math.abs
 import kotlin.math.cos
+import kotlin.math.roundToInt
 
 /**
  * Renderer A: Precision Bezel (Inline Expanding Arc).
- * Machined Cylinder motif: hairline bezel ticks, chambered edge dots, lock-notch reticle,
- * and inline horizontal expansion when a folder is tapped.
+ * Uses continuous fractional sub-pixel translation, VelocityTracker fling inertia,
+ * and display-synced withFrameNanos settling into a fixed center lock-notch reticle.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -61,7 +69,10 @@ fun PrecisionBezelRenderer(
     modifier: Modifier = Modifier
 ) {
     val items = state.dialItems
-    val physics = remember { RotaryPhysicsEngine(detentSpacingPx = 88f) }
+    val density = LocalDensity.current
+    val rowSpacingPx = with(density) { 56.dp.toPx() }
+    val maxArcIndentPx = with(density) { 46.dp.toPx() }
+    val physics = remember(rowSpacingPx) { RotaryPhysicsEngine(detentSpacingPx = rowSpacingPx * 1.45f) }
     var renderOffset by remember { mutableFloatStateOf(state.activeDialIndex.toFloat()) }
     var isDragging by remember { mutableStateOf(false) }
 
@@ -72,14 +83,20 @@ fun PrecisionBezelRenderer(
         }
     }
 
+    // Display-synced (60/90/120Hz) inertia & detent settling loop
     LaunchedEffect(isDragging, items.size) {
         if (!isDragging && items.isNotEmpty()) {
+            var lastNanos = 0L
             while (true) {
-                val (moving, crossed) = physics.stepFrame(items.size)
-                renderOffset = physics.offsetSlots
-                if (crossed != null) onActiveIndexChanged(crossed)
-                if (!moving) break
-                delay(16L)
+                val stillMoving = withFrameNanos { frameNanos ->
+                    val dtSec = if (lastNanos == 0L) 1f / 60f else (frameNanos - lastNanos) / 1_000_000_000f
+                    lastNanos = frameNanos
+                    val (moving, crossed) = physics.stepFrame(items.size, dtSec)
+                    renderOffset = physics.offsetSlots
+                    if (crossed != null) onActiveIndexChanged(crossed)
+                    moving
+                }
+                if (!stillMoving) break
             }
         }
     }
@@ -88,16 +105,38 @@ fun PrecisionBezelRenderer(
     val palette = state.palette
     val chrome = state.prefs.chromeDensity
 
+    if (items.isEmpty()) {
+        Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Text("NO APPS DISCOVERED", color = palette.resting, fontSize = 13.sp)
+        }
+        return
+    }
+
+    val expandedFolder = items.firstOrNull {
+        it is DialItem.Folder && it.folder.id == state.expandedFolderId
+    } as? DialItem.Folder
+
     Box(
         modifier = modifier
             .fillMaxSize()
             .pointerInput(items.size) {
+                val velocityTracker = VelocityTracker()
                 detectVerticalDragGestures(
-                    onDragStart = { isDragging = true },
-                    onDragEnd = { isDragging = false },
-                    onDragCancel = { isDragging = false },
+                    onDragStart = {
+                        velocityTracker.resetTracking()
+                        isDragging = true
+                    },
+                    onDragEnd = {
+                        val velY = velocityTracker.calculateVelocity().y
+                        physics.onFling(velY)
+                        isDragging = false
+                    },
+                    onDragCancel = {
+                        isDragging = false
+                    },
                     onVerticalDrag = { change, dragAmount ->
                         change.consume()
+                        velocityTracker.addPosition(change.uptimeMillis, change.position)
                         val crossed = physics.onDragDelta(dragAmount, items.size)
                         renderOffset = physics.offsetSlots
                         if (crossed != null) onActiveIndexChanged(crossed)
@@ -105,7 +144,7 @@ fun PrecisionBezelRenderer(
                 )
             }
     ) {
-        // Bezel hairline arc & ticks (hidden in AIR chrome mode)
+        // Bezel hairline ticks (hidden in AIR chrome mode)
         if (chrome != ChromeDensity.AIR) {
             Canvas(modifier = Modifier.fillMaxSize()) {
                 val edgeX = if (isRight) size.width - 10.dp.toPx() else 10.dp.toPx()
@@ -116,9 +155,9 @@ fun PrecisionBezelRenderer(
                 for (i in 0..steps) {
                     val frac = i / steps.toFloat()
                     val y = topY + (botY - topY) * frac
-                    val isCenter = abs(frac - 0.5f) < 0.06f
+                    val isCenter = abs(frac - 0.5f) < 0.05f
                     drawLine(
-                        color = if (isCenter) palette.accent else palette.resting.copy(alpha = 0.35f),
+                        color = if (isCenter) palette.accent else palette.resting.copy(alpha = 0.3f),
                         start = Offset(edgeX, y),
                         end = Offset(if (isRight) edgeX - tickLen else edgeX + tickLen, y),
                         strokeWidth = if (isCenter) 2.dp.toPx() else 1.dp.toPx()
@@ -127,205 +166,174 @@ fun PrecisionBezelRenderer(
             }
         }
 
-        if (items.isEmpty()) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text(
-                    text = "NO APPS DISCOVERED",
-                    color = palette.resting,
-                    fontSize = 13.sp
-                )
+        // Fixed Center Lock-Notch Reticle Rails
+        if (chrome != ChromeDensity.AIR && expandedFolder == null) {
+            Column(
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(48.dp)
+            ) {
+                Box(Modifier.fillMaxWidth().height(1.dp).background(palette.accent.copy(alpha = 0.85f)))
+                Box(Modifier.fillMaxWidth().height(1.dp).background(palette.accent.copy(alpha = 0.85f)))
             }
-            return@Box
         }
 
-        val activeIdx = physics.activeIndex(items.size)
-        val visibleWindow = (-3..3).map { offset ->
-            val idx = physics.wrapIndex(activeIdx + offset, items.size)
-            offset to items[idx]
-        }
+        // Continuous Fractional Dial Slots (-4..4 around current integer anchor)
+        val anchorInt = renderOffset.roundToInt()
+        for (slotOffset in -4..4) {
+            val rawSlot = anchorInt + slotOffset
+            val itemIdx = physics.wrapIndex(rawSlot, items.size)
+            val item = items[itemIdx]
+            val delta = rawSlot - renderOffset // continuous signed distance in slot units
+            val absDelta = abs(delta)
+            if (absDelta > 4.2f) continue
 
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 20.dp),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = if (isRight) Alignment.End else Alignment.Start
-        ) {
-            visibleWindow.forEach { (slotDelta, item) ->
-                val isActive = slotDelta == 0
-                val normalizedArc = (slotDelta / 3f).coerceIn(-1f, 1f)
-                val arcIndentDp = ((1f - cos(normalizedArc * 1.15f)) * 42f).dp
-                val alpha = when (abs(slotDelta)) {
-                    0 -> 1f
-                    1 -> 0.82f
-                    2 -> 0.56f
-                    else -> 0.32f
-                }
+            // When a folder is expanded, retreat peripheral items smoothly
+            val focusWeight = (1f - absDelta).coerceIn(0f, 1f)
+            val isFocused = absDelta < 0.5f
+            val retreatFactor = if (expandedFolder != null && !isFocused) 0.25f else 1f
+            val normalizedArc = (delta / 3.5f).coerceIn(-1f, 1f)
+            val arcIndentPx = (1f - cos(normalizedArc * 1.15f)) * maxArcIndentPx
+            val translateX = if (isRight) -arcIndentPx else arcIndentPx
+            val translateY = delta * rowSpacingPx * (if (expandedFolder != null && !isFocused) 1.35f else 1f)
+            val alpha = (1f - (absDelta / 4.2f) * 0.78f).coerceIn(0.15f, 1f) * retreatFactor
+            val scale = 0.88f + 0.14f * focusWeight
 
-                val slotColor = ColorResolver.resolveSlotColor(
-                    palette = palette,
-                    colorMode = state.prefs.colorMode,
-                    isActive = isActive,
-                    normalizedArcPosition = normalizedArc,
-                    normalizedListPosition = item.indexNumber.toFloat() / items.size.coerceAtLeast(1),
-                    overrideColorHex = item.overrideColorHex
-                ).copy(alpha = alpha)
+            val slotColor = ColorResolver.resolveSlotColor(
+                palette = palette,
+                colorMode = state.prefs.colorMode,
+                isActive = isFocused,
+                normalizedArcPosition = normalizedArc,
+                normalizedListPosition = item.indexNumber.toFloat() / items.size.coerceAtLeast(1),
+                overrideColorHex = item.overrideColorHex
+            )
 
-                val slotConfig = if (isActive) state.prefs.activeDialSlot else state.prefs.restingDialSlot
-                val textStyle = TypographyResolver.resolveStyle(
-                    slot = slotConfig,
-                    fontManager = fontManager,
-                    importedFonts = state.importedFonts,
-                    overrideFontId = item.overrideFontId,
-                    overrideScale = item.overrideScale
-                )
-                val formattedLabel = TypographyResolver.formatText(
-                    raw = item.label,
-                    slotCase = slotConfig.textCase,
-                    overrideCase = item.overrideCase
-                )
+            val slotConfig = if (isFocused) state.prefs.activeDialSlot else state.prefs.restingDialSlot
+            val textStyle = TypographyResolver.resolveStyle(
+                slot = slotConfig,
+                fontManager = fontManager,
+                importedFonts = state.importedFonts,
+                overrideFontId = item.overrideFontId,
+                overrideScale = item.overrideScale
+            )
+            val formattedLabel = TypographyResolver.formatText(
+                raw = item.label,
+                slotCase = slotConfig.textCase,
+                overrideCase = item.overrideCase
+            )
 
-                val isExpandedFolder = item is DialItem.Folder && state.expandedFolderId == item.folder.id
-
-                // Lock-notch top rail for active slot
-                if (isActive && chrome != ChromeDensity.AIR) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(1.dp)
-                            .background(palette.accent)
+            Row(
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp)
+                    .graphicsLayer {
+                        this.translationY = translateY
+                        this.translationX = translateX
+                        this.scaleX = scale
+                        this.scaleY = scale
+                        this.alpha = alpha
+                    }
+                    .combinedClickable(
+                        onClick = {
+                            when (item) {
+                                is DialItem.SoloApp -> onLaunchApp(item.app)
+                                is DialItem.Folder -> onToggleFolder(item.folder.id)
+                            }
+                        },
+                        onLongClick = {
+                            if (item is DialItem.SoloApp) onLongPressApp(item.app)
+                        }
                     )
-                    Spacer(Modifier.height(6.dp))
+                    .padding(vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = if (isRight) Arrangement.End else Arrangement.Start
+            ) {
+                if (chrome != ChromeDensity.AIR) {
+                    val chamberDot = if (isFocused) "●" else "○"
+                    val indexStr = item.indexNumber.toString().padStart(2, '0')
+                    Text(
+                        text = "$chamberDot $indexStr",
+                        color = if (isFocused) palette.accent else palette.resting,
+                        fontSize = 11.sp
+                    )
+                    Spacer(Modifier.width(10.dp))
                 }
 
-                Row(
+                SplitFlapText(
+                    text = formattedLabel,
+                    style = textStyle,
+                    color = slotColor,
+                    animationStyle = state.prefs.flapAnimationStyle
+                )
+
+                if (item.unreadCount > 0) {
+                    Spacer(Modifier.width(8.dp))
+                    Text("[${item.unreadCount}]", color = palette.accent2, fontSize = 11.sp)
+                }
+                if (item.isPlayingMedia) {
+                    Spacer(Modifier.width(8.dp))
+                    Text("PLAYING", color = palette.accent2, fontSize = 10.sp)
+                }
+            }
+        }
+
+        // Inline Expanded Folder Drawer Overlay (smoothly expands below center reticle)
+        AnimatedVisibility(
+            visible = expandedFolder != null,
+            enter = expandVertically() + fadeIn(),
+            exit = shrinkVertically() + fadeOut(),
+            modifier = Modifier
+                .align(Alignment.Center)
+                .padding(top = 84.dp, start = 28.dp, end = 28.dp)
+        ) {
+            if (expandedFolder != null) {
+                val folderSlotStyle = TypographyResolver.resolveStyle(
+                    slot = state.prefs.folderRowSlot,
+                    fontManager = fontManager,
+                    importedFonts = state.importedFonts
+                )
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(
-                            start = if (isRight) 0.dp else arcIndentDp,
-                            end = if (isRight) arcIndentDp else 0.dp,
-                            top = 4.dp,
-                            bottom = 4.dp
-                        )
-                        .combinedClickable(
-                            onClick = {
-                                when (item) {
-                                    is DialItem.SoloApp -> onLaunchApp(item.app)
-                                    // Locked rule: single tap on folder ALWAYS opens folder
-                                    is DialItem.Folder -> onToggleFolder(item.folder.id)
-                                }
-                            },
-                            onLongClick = {
-                                if (item is DialItem.SoloApp) onLongPressApp(item.app)
-                            }
-                        ),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = if (isRight) Arrangement.End else Arrangement.Start
+                        .background(palette.bg.copy(alpha = 0.94f))
+                        .padding(vertical = 10.dp, horizontal = 12.dp),
+                    horizontalAlignment = if (isRight) Alignment.End else Alignment.Start
                 ) {
-                    if (chrome != ChromeDensity.AIR) {
-                        val chamberDot = if (isActive) "●" else "○"
-                        val indexStr = item.indexNumber.toString().padStart(2, '0')
-                        Text(
-                            text = "$chamberDot $indexStr",
-                            color = if (isActive) palette.accent else palette.resting.copy(alpha = alpha),
-                            fontSize = 11.sp
-                        )
-                        Spacer(Modifier.width(10.dp))
-                    }
-
-                    SplitFlapText(
-                        text = formattedLabel,
-                        style = textStyle,
-                        color = slotColor,
-                        animationStyle = state.prefs.flapAnimationStyle
-                    )
-
-                    if (item.unreadCount > 0) {
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            text = "[${item.unreadCount}]",
-                            color = palette.accent2,
-                            fontSize = 11.sp
-                        )
-                    }
-                    if (item.isPlayingMedia) {
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            text = "PLAYING",
-                            color = palette.accent2,
-                            fontSize = 10.sp
-                        )
-                    }
-                }
-
-                // Inline expanding folder rows
-                if (isExpandedFolder && item is DialItem.Folder) {
-                    val folderSlotStyle = TypographyResolver.resolveStyle(
-                        slot = state.prefs.folderRowSlot,
-                        fontManager = fontManager,
-                        importedFonts = state.importedFonts
-                    )
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 6.dp, horizontal = 14.dp),
-                        horizontalAlignment = if (isRight) Alignment.End else Alignment.Start
-                    ) {
-                        if (item.members.isEmpty()) {
-                            Text(
-                                text = "EMPTY FOLDER — OPEN ORGANIZER",
-                                color = palette.resting,
-                                fontSize = 11.sp
+                    if (expandedFolder.members.isEmpty()) {
+                        Text("EMPTY FOLDER — OPEN ORGANIZER", color = palette.resting, fontSize = 11.sp)
+                    } else {
+                        expandedFolder.members.forEachIndexed { idx, member ->
+                            val memberLabel = TypographyResolver.formatText(
+                                raw = if (member.isWorkProfile) "${member.displayName} [W]" else member.displayName,
+                                slotCase = state.prefs.folderRowSlot.textCase,
+                                overrideCase = member.overrideCase
                             )
-                        } else {
-                            item.members.forEachIndexed { idx, member ->
-                                val memberLabel = TypographyResolver.formatText(
-                                    raw = if (member.isWorkProfile) "${member.displayName} [W]" else member.displayName,
-                                    slotCase = state.prefs.folderRowSlot.textCase,
-                                    overrideCase = member.overrideCase
-                                )
-                                val branch = if (idx == item.members.lastIndex) "└─" else "├─"
-                                val num = (idx + 1).toString().padStart(2, '0')
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .combinedClickable(
-                                            onClick = { onLaunchApp(member) },
-                                            onLongClick = { onLongPressApp(member) }
-                                        )
-                                        .padding(vertical = 5.dp),
-                                    horizontalArrangement = if (isRight) Arrangement.End else Arrangement.Start,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(
-                                        text = "$branch $num  ",
-                                        color = palette.accent,
-                                        fontSize = 11.sp
+                            val branch = if (idx == expandedFolder.members.lastIndex) "└─" else "├─"
+                            val num = (idx + 1).toString().padStart(2, '0')
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .combinedClickable(
+                                        onClick = { onLaunchApp(member) },
+                                        onLongClick = { onLongPressApp(member) }
                                     )
-                                    Text(
-                                        text = memberLabel,
-                                        style = folderSlotStyle,
-                                        color = palette.active
-                                    )
-                                    val memberUnread = state.unreadCounts[member.packageName] ?: 0
-                                    if (memberUnread > 0) {
-                                        Spacer(Modifier.width(6.dp))
-                                        Text("[$memberUnread]", color = palette.accent2, fontSize = 10.sp)
-                                    }
+                                    .padding(vertical = 6.dp),
+                                horizontalArrangement = if (isRight) Arrangement.End else Arrangement.Start,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text("$branch $num  ", color = palette.accent, fontSize = 11.sp)
+                                Text(memberLabel, style = folderSlotStyle, color = palette.active)
+                                val memberUnread = state.unreadCounts[member.packageName] ?: 0
+                                if (memberUnread > 0) {
+                                    Spacer(Modifier.width(6.dp))
+                                    Text("[$memberUnread]", color = palette.accent2, fontSize = 10.sp)
                                 }
                             }
                         }
                     }
-                }
-
-                if (isActive && chrome != ChromeDensity.AIR) {
-                    Spacer(Modifier.height(6.dp))
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(1.dp)
-                            .background(palette.accent)
-                    )
                 }
             }
         }

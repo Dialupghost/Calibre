@@ -1,25 +1,25 @@
 package com.calibre.launcher.domain.rotary
 
 import kotlin.math.abs
-import kotlin.math.floor
+import kotlin.math.exp
 import kotlin.math.roundToInt
 
 /**
- * Pure Kotlin rotary physics engine driving all 3 pluggable renderers.
- * Models a machined cylinder with continuous loop wrapping, velocity inertia,
- * and crisp detent snapping.
+ * Pure Kotlin frame-rate-independent rotary physics engine driving all 3 pluggable renderers.
+ * Models a machined cylinder with continuous fractional scrolling, smooth fling inertia,
+ * and critically-damped detent snapping.
  */
 class RotaryPhysicsEngine(
-    private val detentSpacingPx: Float = 96f,
-    private val frictionPerFrame: Float = 0.88f,
-    private val snapStrength: Float = 0.28f
+    private val detentSpacingPx: Float = 112f,
+    private val dampingPerSec: Float = 6.2f,
+    private val snapStiffness: Float = 18f
 ) {
     /** Continuous offset in "slot units" (e.g. 2.35 means 35% past slot 2). */
     var offsetSlots: Float = 0f
         private set
 
-    /** Velocity in slots per frame (~60fps normalized). */
-    var velocitySlots: Float = 0f
+    /** Velocity in slots per second. */
+    var velocitySlotsPerSec: Float = 0f
         private set
 
     var lastActiveIndex: Int = 0
@@ -44,7 +44,7 @@ class RotaryPhysicsEngine(
         if (itemCount <= 0) return null
         val deltaSlots = -deltaYPx / detentSpacingPx
         offsetSlots += deltaSlots
-        velocitySlots = deltaSlots
+        velocitySlotsPerSec = 0f
         return checkDetentCrossing(itemCount)
     }
 
@@ -52,32 +52,36 @@ class RotaryPhysicsEngine(
      * Trigger inertia fling from vertical velocity in px/sec.
      */
     fun onFling(velocityYPxPerSec: Float) {
-        velocitySlots = (-velocityYPxPerSec / 60f) / detentSpacingPx
+        // Clamp extreme fling speeds so the cylinder stays controllable
+        val rawSlotsPerSec = -velocityYPxPerSec / detentSpacingPx
+        velocitySlotsPerSec = rawSlotsPerSec.coerceIn(-28f, 28f)
     }
 
     /**
-     * Advance one animation frame (~16ms).
+     * Advance animation by [dtSec] seconds (clamped for stability).
      * Returns Pair(stillMoving, crossedDetentIndexOrNull).
      */
-    fun stepFrame(itemCount: Int): Pair<Boolean, Int?> {
+    fun stepFrame(itemCount: Int, dtSec: Float = 1f / 60f): Pair<Boolean, Int?> {
         if (itemCount <= 0) return false to null
+        val dt = dtSec.coerceIn(0.001f, 0.05f)
 
-        if (abs(velocitySlots) > 0.015f) {
-            offsetSlots += velocitySlots
-            velocitySlots *= frictionPerFrame
+        if (abs(velocitySlotsPerSec) > 0.35f) {
+            offsetSlots += velocitySlotsPerSec * dt
+            velocitySlotsPerSec *= exp(-dampingPerSec * dt)
             val crossed = checkDetentCrossing(itemCount)
             return true to crossed
         }
 
-        // Snap to nearest detent
+        // Smoothly settle to nearest detent
+        velocitySlotsPerSec = 0f
         val target = offsetSlots.roundToInt().toFloat()
         val diff = target - offsetSlots
-        if (abs(diff) < 0.004f) {
+        if (abs(diff) < 0.002f) {
             offsetSlots = target
-            velocitySlots = 0f
             return false to checkDetentCrossing(itemCount)
         }
-        offsetSlots += diff * snapStrength
+        val factor = 1f - exp(-snapStiffness * dt)
+        offsetSlots += diff * factor
         return true to checkDetentCrossing(itemCount)
     }
 
@@ -88,7 +92,7 @@ class RotaryPhysicsEngine(
         if (itemCount <= 0) return
         val wrapped = wrapIndex(index, itemCount)
         offsetSlots = wrapped.toFloat()
-        velocitySlots = 0f
+        velocitySlotsPerSec = 0f
         lastActiveIndex = wrapped
     }
 
@@ -104,15 +108,6 @@ class RotaryPhysicsEngine(
         if (diff > half) diff -= itemCount
         if (diff < -half) diff += itemCount
         return diff
-    }
-
-    /**
-     * Fractional progress [0f..1f) through the continuous loop for chambered edge dots.
-     */
-    fun loopProgress(itemCount: Int): Float {
-        if (itemCount <= 0) return 0f
-        val wrapped = ((offsetSlots % itemCount) + itemCount) % itemCount
-        return wrapped / itemCount.toFloat()
     }
 
     private fun checkDetentCrossing(itemCount: Int): Int? {
