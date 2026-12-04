@@ -30,7 +30,10 @@ jobs:
         run: |
           set -o pipefail
           if ! gradle testDebugUnitTest assembleDebug --no-daemon 2>&1 | tee build.log; then
-            ERR=$(grep -E "e: |ERROR:|FAILURE:|Could not |Unresolved reference|Exception" build.log | head -n 25 | tr '\n' ' ')
+            ERR=$(grep -A 12 "What went wrong:" build.log | tr '\n' ' ')
+            if [ -z "$ERR" ]; then
+              ERR=$(tail -n 30 build.log | tr '\n' ' ')
+            fi
             echo "::error title=Gradle Build Failed::$ERR"
             exit 1
           fi
