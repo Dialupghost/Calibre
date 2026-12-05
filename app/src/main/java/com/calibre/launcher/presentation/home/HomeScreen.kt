@@ -395,12 +395,33 @@ private fun StickyHandednessFlipStrip(
                     )
                 }
             }
-        } else if (state.prefs.chromeDensity == ChromeDensity.INSTRUMENT) {
-            Text(
-                text = "HAND: ${state.prefs.handedness.name}",
-                color = palette.resting.copy(alpha = 0.5f),
-                fontSize = 9.sp
-            )
+        } else if (state.prefs.chromeDensity != ChromeDensity.AIR && state.dialItems.isNotEmpty() && !state.isAllAppsMode) {
+            val total = state.dialItems.size.coerceAtMost(9)
+            val activePos = if (state.dialItems.size <= 9) {
+                state.activeDialIndex
+            } else {
+                ((state.activeDialIndex.toFloat() / state.dialItems.size) * total).toInt().coerceIn(0, total - 1)
+            }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                repeat(total) { i ->
+                    Text(
+                        text = if (i == activePos) "●" else "○",
+                        color = if (i == activePos) palette.accent else palette.resting.copy(alpha = 0.55f),
+                        fontSize = 8.sp
+                    )
+                }
+                if (state.prefs.chromeDensity == ChromeDensity.INSTRUMENT) {
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = state.prefs.handedness.name,
+                        color = palette.resting.copy(alpha = 0.55f),
+                        fontSize = 9.sp
+                    )
+                }
+            }
         }
     }
 }

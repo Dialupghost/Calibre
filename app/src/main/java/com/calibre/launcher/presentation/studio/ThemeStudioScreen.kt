@@ -458,7 +458,8 @@ private fun ColorsAndWallpaperTab(state: MainUiState, onIntent: (MainIntent) -> 
                     accent = p.accent,
                     active = p.active,
                     resting = p.resting,
-                    onClick = { onIntent(MainIntent.SelectTheme(theme.id)) }
+                    onClick = { onIntent(MainIntent.SelectTheme(theme.id)) },
+                    onDelete = { onIntent(MainIntent.DeleteCustomTheme(theme.id)) }
                 )
             }
         }
@@ -541,7 +542,8 @@ private fun ThemeRowCard(
     accent: Color,
     active: Color,
     resting: Color,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    onDelete: (() -> Unit)? = null
 ) {
     Row(
         modifier = Modifier
@@ -558,6 +560,17 @@ private fun ThemeRowCard(
         }
         Spacer(Modifier.width(8.dp))
         SwatchStrip(listOfNotNull(theme.bgHex, theme.restingHex, theme.activeHex, theme.accentHex, theme.accent2Hex))
+        if (onDelete != null) {
+            Spacer(Modifier.width(8.dp))
+            Text(
+                text = "✕",
+                color = resting,
+                fontSize = 13.sp,
+                modifier = Modifier
+                    .clickable(onClick = onDelete)
+                    .padding(horizontal = 4.dp)
+            )
+        }
     }
 }
 

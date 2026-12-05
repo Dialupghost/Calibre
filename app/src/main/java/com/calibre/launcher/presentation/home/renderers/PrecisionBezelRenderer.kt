@@ -271,9 +271,15 @@ fun PrecisionBezelRenderer(
                     }
                     .combinedClickable(
                         onClick = {
-                            when (item) {
-                                is DialItem.SoloApp -> onLaunchApp(item.app)
-                                is DialItem.Folder -> onToggleFolder(item.folder.id)
+                            if (!isFocused) {
+                                physics.snapTo(itemIdx, items.size)
+                                renderOffset = physics.offsetSlots
+                                onActiveIndexChanged(itemIdx)
+                            } else {
+                                when (item) {
+                                    is DialItem.SoloApp -> onLaunchApp(item.app)
+                                    is DialItem.Folder -> onToggleFolder(item.folder.id)
+                                }
                             }
                         },
                         onLongClick = {
