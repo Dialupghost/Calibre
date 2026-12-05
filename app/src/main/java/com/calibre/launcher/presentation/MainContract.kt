@@ -148,10 +148,13 @@ sealed interface MainIntent {
 
     // Organizer & Folders
     data class CreateFolder(val title: String) : MainIntent
+    data class RenameFolder(val folderId: String, val title: String) : MainIntent
+    data class SetFolderColor(val folderId: String, val colorHex: String?) : MainIntent
     data class DeleteFolder(val folderId: String) : MainIntent
     data class ToggleAppInFolder(val folderId: String, val componentKey: String) : MainIntent
     data class MoveDialSlot(val fromIndex: Int, val toIndex: Int) : MainIntent
     data object ResetDialDefaults : MainIntent
+    data object RerunOnboarding : MainIntent
 
     // Theme & Typography Studio
     data class SelectTheme(val themeId: String) : MainIntent

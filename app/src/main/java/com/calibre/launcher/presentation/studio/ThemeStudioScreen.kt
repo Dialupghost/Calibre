@@ -88,7 +88,7 @@ fun ThemeStudioScreen(
                 modifier = Modifier.clickable { onIntent(MainIntent.OpenSurface(AppSurface.HOME)) }
             )
             Text(
-                text = "CALIBRE · THEME & TYPOGRAPHY STUDIO",
+                text = "CALIBRE · LAUNCHER SETTINGS",
                 color = palette.active,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold
@@ -215,6 +215,11 @@ private fun LayoutAndChromeTab(state: MainUiState, onIntent: (MainIntent) -> Uni
             resting = p.resting,
             onCheckedChange = { onIntent(MainIntent.SetShowWorkProfile(it)) }
         )
+
+        Spacer(Modifier.height(4.dp))
+        ActionPill("RE-RUN SETUP WIZARD", p.resting) {
+            onIntent(MainIntent.RerunOnboarding)
+        }
     }
 }
 

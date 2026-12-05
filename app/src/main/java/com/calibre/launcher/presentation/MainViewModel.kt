@@ -359,6 +359,18 @@ class MainViewModel(
                 )
             }
 
+            is MainIntent.RenameFolder -> scope.launch(Dispatchers.IO) {
+                val title = intent.title.trim()
+                if (title.isEmpty()) return@launch
+                val existing = database.folderDao().getFolders().firstOrNull { it.id == intent.folderId } ?: return@launch
+                database.folderDao().upsert(existing.copy(title = title))
+            }
+
+            is MainIntent.SetFolderColor -> scope.launch(Dispatchers.IO) {
+                val existing = database.folderDao().getFolders().firstOrNull { it.id == intent.folderId } ?: return@launch
+                database.folderDao().upsert(existing.copy(categoryColorHex = intent.colorHex?.takeIf { it.isNotBlank() }))
+            }
+
             is MainIntent.DeleteFolder -> scope.launch(Dispatchers.IO) {
                 database.folderDao().deleteById(intent.folderId)
                 database.dialSlotDao().deleteByTargetId(intent.folderId)
@@ -391,6 +403,11 @@ class MainViewModel(
             MainIntent.ResetDialDefaults -> scope.launch(Dispatchers.IO) {
                 database.dialSlotDao().clearAll()
                 database.folderDao().clearAllFolders()
+            }
+
+            MainIntent.RerunOnboarding -> scope.launch {
+                preferencesRepository.setOnboardingCompleted(false)
+                _uiState.update { it.copy(surface = AppSurface.ONBOARDING) }
             }
 
             is MainIntent.SelectTheme -> scope.launch {

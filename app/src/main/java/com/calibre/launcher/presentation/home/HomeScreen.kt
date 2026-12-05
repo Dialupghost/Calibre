@@ -133,18 +133,6 @@ fun HomeScreen(
                 Text(text = dateText, style = headerStyle, color = palette.resting)
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(
-                        text = if (state.isAllAppsMode) "DIAL" else "ALL",
-                        style = headerStyle,
-                        color = palette.accent,
-                        modifier = Modifier.clickable { onIntent(MainIntent.ToggleAllAppsMode) }
-                    )
-                    Text(
-                        text = "ORG",
-                        style = headerStyle,
-                        color = palette.resting,
-                        modifier = Modifier.clickable { onIntent(MainIntent.OpenSurface(AppSurface.ORGANIZER)) }
-                    )
-                    Text(
                         text = "CAL·${state.dialItems.size.toString().padStart(2, '0')}",
                         style = headerStyle,
                         color = palette.accent,
@@ -207,6 +195,43 @@ fun HomeScreen(
             }
         }
 
+        // Clear, easily accessible bottom action dock (App Drawer, Organize, Settings)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = if (state.isAllAppsMode) "← DIAL" else "ALL APPS",
+                style = headerStyle,
+                color = palette.accent,
+                modifier = Modifier
+                    .border(1.dp, palette.accent.copy(alpha = 0.7f))
+                    .clickable { onIntent(MainIntent.ToggleAllAppsMode) }
+                    .padding(horizontal = 12.dp, vertical = 7.dp)
+            )
+            Text(
+                text = "ORGANIZE",
+                style = headerStyle,
+                color = palette.active,
+                modifier = Modifier
+                    .border(0.75.dp, palette.resting.copy(alpha = 0.5f))
+                    .clickable { onIntent(MainIntent.OpenSurface(AppSurface.ORGANIZER)) }
+                    .padding(horizontal = 12.dp, vertical = 7.dp)
+            )
+            Text(
+                text = "SETTINGS",
+                style = headerStyle,
+                color = palette.active,
+                modifier = Modifier
+                    .border(0.75.dp, palette.resting.copy(alpha = 0.5f))
+                    .clickable { onIntent(MainIntent.OpenSurface(AppSurface.THEME_STUDIO)) }
+                    .padding(horizontal = 12.dp, vertical = 7.dp)
+            )
+        }
+
         // Safe Bottom Strip above navigationBarsPadding(): Secret Sticky Handedness Flip
         StickyHandednessFlipStrip(
             state = state,
@@ -228,12 +253,24 @@ private fun AllAppsMorphView(
         fontManager = fontManager,
         importedFonts = state.importedFonts
     )
+    val pinnedKeys = remember(state.dialItems) {
+        state.dialItems
+            .filterIsInstance<com.calibre.launcher.presentation.DialItem.SoloApp>()
+            .map { it.app.componentKey }
+            .toSet()
+    }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .padding(horizontal = 20.dp)
     ) {
+        Text(
+            text = "ALL APPS (${state.searchResults.size})",
+            color = palette.resting,
+            fontSize = 10.sp,
+            modifier = Modifier.padding(bottom = 6.dp)
+        )
         LazyColumn(
             modifier = Modifier
                 .weight(1f)
@@ -246,6 +283,7 @@ private fun AllAppsMorphView(
                     slotCase = state.prefs.folderRowSlot.textCase,
                     overrideCase = app.overrideCase
                 )
+                val isPinned = app.componentKey in pinnedKeys
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -271,7 +309,17 @@ private fun AllAppsMorphView(
                     val unread = state.unreadCounts[app.packageName] ?: 0
                     if (unread > 0) {
                         Text("[$unread]", color = palette.accent2, fontSize = 11.sp)
+                        Spacer(Modifier.width(8.dp))
                     }
+                    Text(
+                        text = if (isPinned) "PINNED" else "+ PIN",
+                        color = if (isPinned) palette.accent else palette.resting,
+                        fontSize = 10.sp,
+                        modifier = Modifier
+                            .border(0.75.dp, if (isPinned) palette.accent else palette.resting.copy(alpha = 0.4f))
+                            .clickable { onIntent(MainIntent.TogglePinSoloApp(app)) }
+                            .padding(horizontal = 6.dp, vertical = 3.dp)
+                    )
                 }
             }
         }
