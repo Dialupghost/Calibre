@@ -4,7 +4,8 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -114,27 +115,69 @@ fun RotaryRolodexRenderer(
         importedFonts = state.importedFonts
     )
 
+    val currentOnLaunchApp by rememberUpdatedState(onLaunchApp)
+    val currentOnToggleFolder by rememberUpdatedState(onToggleFolder)
+    val currentHandedness by rememberUpdatedState(state.prefs.handedness)
+
     Box(
         modifier = modifier
             .fillMaxSize()
             .pointerInput(Unit) {
+                detectTapGestures(
+                    onTap = {
+                        val list = currentItems
+                        if (list.isNotEmpty()) {
+                            when (val focused = list[physics.activeIndex(list.size)]) {
+                                is DialItem.SoloApp -> currentOnLaunchApp(focused.app)
+                                is DialItem.Folder -> currentOnToggleFolder(focused.folder.id)
+                            }
+                        }
+                    }
+                )
+            }
+            .pointerInput(Unit) {
                 val velocityTracker = VelocityTracker()
-                detectVerticalDragGestures(
+                var accumX = 0f
+                var accumY = 0f
+                var triggeredInward = false
+                detectDragGestures(
                     onDragStart = {
                         velocityTracker.resetTracking()
+                        accumX = 0f
+                        accumY = 0f
+                        triggeredInward = false
                         isDragging = true
                     },
                     onDragEnd = {
-                        physics.onFling(velocityTracker.calculateVelocity().y)
+                        if (!triggeredInward) {
+                            physics.onFling(velocityTracker.calculateVelocity().y)
+                        }
                         isDragging = false
                     },
                     onDragCancel = { isDragging = false },
-                    onVerticalDrag = { change, dragAmount ->
+                    onDrag = { change, dragAmount ->
                         change.consume()
                         velocityTracker.addPosition(change.uptimeMillis, change.position)
-                        val count = currentItems.size
-                        if (count > 0) {
-                            val crossed = physics.onDragDelta(dragAmount, count)
+                        accumX += dragAmount.x
+                        accumY += dragAmount.y
+                        val list = currentItems
+                        if (list.isEmpty()) return@detectDragGestures
+
+                        val isInward = when (currentHandedness) {
+                            com.calibre.launcher.data.prefs.Handedness.RIGHT -> accumX < -54f
+                            com.calibre.launcher.data.prefs.Handedness.LEFT -> accumX > 54f
+                        }
+                        if (!triggeredInward && isInward && abs(accumX) > abs(accumY) * 1.45f) {
+                            triggeredInward = true
+                            when (val focused = list[physics.activeIndex(list.size)]) {
+                                is DialItem.SoloApp -> currentOnLaunchApp(focused.app)
+                                is DialItem.Folder -> currentOnToggleFolder(focused.folder.id)
+                            }
+                            return@detectDragGestures
+                        }
+
+                        if (!triggeredInward) {
+                            val crossed = physics.onDragDelta(dragAmount.y, list.size)
                             renderOffset = physics.offsetSlots
                             if (crossed != null) currentOnActiveChanged(crossed)
                         }

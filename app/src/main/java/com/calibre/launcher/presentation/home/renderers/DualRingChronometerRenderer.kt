@@ -4,6 +4,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -122,9 +123,24 @@ fun DualRingChronometerRenderer(
     val activeIdx = physics.activeIndex(items.size)
     val activeItem = items[activeIdx]
 
+    val currentOnToggleFolder by rememberUpdatedState(onToggleFolder)
+
     Box(
         modifier = modifier
             .fillMaxSize()
+            .pointerInput(Unit) {
+                detectTapGestures(
+                    onTap = {
+                        val list = currentItems
+                        if (list.isNotEmpty()) {
+                            when (val focused = list[physics.activeIndex(list.size)]) {
+                                is DialItem.SoloApp -> currentOnLaunchApp(focused.app)
+                                is DialItem.Folder -> currentOnToggleFolder(focused.folder.id)
+                            }
+                        }
+                    }
+                )
+            }
             .pointerInput(Unit) {
                 val velocityTracker = VelocityTracker()
                 detectDragGestures(
