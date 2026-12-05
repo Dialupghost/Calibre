@@ -174,109 +174,117 @@ fun OnboardingScreen(
                 val filteredApps = remember(state.visibleApps, appFilter) {
                     SearchScorer.filterAndRank(state.visibleApps, appFilter)
                 }
-                Column(
+                LazyColumn(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text(
-                        text = "PIN YOUR CORE CHAMBERS",
-                        color = p.active,
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-
-                    // Folder options (toggle presets + add custom folders)
-                    Text("FOLDERS (${selectedFolders.size} SELECTED)", color = p.resting, fontSize = 10.sp)
-                    Row(
-                        modifier = Modifier.horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        val allFolderChoices = (presetFolders + selectedFolders).distinct()
-                        allFolderChoices.forEach { title ->
-                            val active = title in selectedFolders
+                    item(key = "step3_header") {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(
-                                text = if (active) "● $title" else "○ $title",
-                                color = if (active) p.accent else p.resting,
-                                fontSize = 11.sp,
-                                modifier = Modifier
-                                    .border(0.75.dp, if (active) p.accent else p.resting.copy(alpha = 0.4f))
-                                    .clickable {
-                                        selectedFolders = if (active) selectedFolders - title else selectedFolders + title
-                                    }
-                                    .padding(horizontal = 8.dp, vertical = 5.dp)
+                                text = "PIN YOUR CORE CHAMBERS",
+                                color = p.active,
+                                fontSize = 20.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+
+                            // Folder options (toggle presets + add custom folders)
+                            Text("FOLDERS (${selectedFolders.size} SELECTED)", color = p.resting, fontSize = 10.sp)
+                            Row(
+                                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                val allFolderChoices = (presetFolders + selectedFolders).distinct()
+                                allFolderChoices.forEach { title ->
+                                    val active = title in selectedFolders
+                                    Text(
+                                        text = if (active) "● $title" else "○ $title",
+                                        color = if (active) p.accent else p.resting,
+                                        fontSize = 11.sp,
+                                        modifier = Modifier
+                                            .border(0.75.dp, if (active) p.accent else p.resting.copy(alpha = 0.4f))
+                                            .clickable {
+                                                selectedFolders = if (active) selectedFolders - title else selectedFolders + title
+                                            }
+                                            .padding(horizontal = 8.dp, vertical = 5.dp)
+                                    )
+                                }
+                            }
+
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                OutlinedTextField(
+                                    value = customFolderInput,
+                                    onValueChange = { customFolderInput = it },
+                                    label = { Text("CUSTOM FOLDER", fontSize = 10.sp) },
+                                    singleLine = true,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                Text(
+                                    text = "+ ADD",
+                                    color = p.accent,
+                                    fontSize = 11.sp,
+                                    modifier = Modifier
+                                        .border(1.dp, p.accent)
+                                        .clickable {
+                                            val clean = customFolderInput.trim().uppercase()
+                                            if (clean.isNotEmpty() && clean !in selectedFolders) {
+                                                selectedFolders = selectedFolders + clean
+                                            }
+                                            customFolderInput = ""
+                                        }
+                                        .padding(horizontal = 10.dp, vertical = 14.dp)
+                                )
+                            }
+
+                            OutlinedTextField(
+                                value = appFilter,
+                                onValueChange = { appFilter = it },
+                                label = { Text("SEARCH ALL APPS (${state.visibleApps.size})", fontSize = 10.sp) },
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+
+                            Text(
+                                text = "INSTALLED APPS (${filteredApps.size}) · ${selectedApps.size} PINNED",
+                                color = p.resting,
+                                fontSize = 10.sp
                             )
                         }
                     }
 
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        OutlinedTextField(
-                            value = customFolderInput,
-                            onValueChange = { customFolderInput = it },
-                            label = { Text("CUSTOM FOLDER", fontSize = 10.sp) },
-                            singleLine = true,
-                            modifier = Modifier.weight(1f)
-                        )
-                        Text(
-                            text = "+ ADD",
-                            color = p.accent,
-                            fontSize = 11.sp,
+                    items(filteredApps, key = { it.componentKey }) { app ->
+                        val picked = app.componentKey in selectedApps
+                        Row(
                             modifier = Modifier
-                                .border(1.dp, p.accent)
+                                .fillMaxWidth()
+                                .border(
+                                    width = if (picked) 1.dp else 0.5.dp,
+                                    color = if (picked) p.accent else p.resting.copy(alpha = 0.25f)
+                                )
                                 .clickable {
-                                    val clean = customFolderInput.trim().uppercase()
-                                    if (clean.isNotEmpty() && clean !in selectedFolders) {
-                                        selectedFolders = selectedFolders + clean
-                                    }
-                                    customFolderInput = ""
+                                    selectedApps = if (picked) selectedApps - app.componentKey
+                                    else selectedApps + app.componentKey
                                 }
-                                .padding(horizontal = 10.dp, vertical = 14.dp)
-                        )
-                    }
-
-                    // Full searchable list of ALL installed apps
-                    OutlinedTextField(
-                        value = appFilter,
-                        onValueChange = { appFilter = it },
-                        label = { Text("SEARCH ALL APPS (${state.visibleApps.size})", fontSize = 10.sp) },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-
-                    LazyColumn(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        items(filteredApps, key = { it.componentKey }) { app ->
-                            val picked = app.componentKey in selectedApps
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable {
-                                        selectedApps = if (picked) selectedApps - app.componentKey
-                                        else selectedApps + app.componentKey
-                                    }
-                                    .padding(vertical = 7.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Text(
-                                    text = if (app.isWorkProfile) "${app.displayName} [W]" else app.displayName,
-                                    color = if (picked) p.accent else p.active,
-                                    fontSize = 14.sp
-                                )
-                                Text(
-                                    text = if (picked) "● PINNED" else "○",
-                                    color = if (picked) p.accent else p.resting,
-                                    fontSize = 12.sp
-                                )
-                            }
+                                .padding(horizontal = 10.dp, vertical = 10.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = if (app.isWorkProfile) "${app.displayName} [W]" else app.displayName,
+                                color = if (picked) p.accent else p.active,
+                                fontSize = 14.sp,
+                                modifier = Modifier.weight(1f)
+                            )
+                            Text(
+                                text = if (picked) "● PINNED" else "○ PIN",
+                                color = if (picked) p.accent else p.resting,
+                                fontSize = 11.sp
+                            )
                         }
                     }
                 }
