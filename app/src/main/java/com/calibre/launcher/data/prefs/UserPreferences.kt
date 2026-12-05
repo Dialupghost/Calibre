@@ -81,6 +81,9 @@ data class UserPreferences(
     val hapticLevel: HapticLevel = HapticLevel.SUBTLE,
     val synthClickAudioEnabled: Boolean = false, // OFF by default per spec
     val showWorkProfile: Boolean = true,
+    val clockFormat: ClockFormat = ClockFormat.H24_SECONDS,
+    val headerStyle: HeaderStyle = HeaderStyle.TELEMETRY,
+    val showBattery: Boolean = true,
     val onboardingCompleted: Boolean = false,
     // 4 Global Typography Slots (completely independent from Color Themes)
     val headerSlot: TypographySlotConfig = TypographySlotConfig(
