@@ -192,7 +192,7 @@ sealed interface MainIntent {
     // Onboarding
     data class CompleteOnboarding(
         val selectedAppKeys: Set<String>,
-        val createStarterFolders: Boolean
+        val selectedFolderTitles: List<String>
     ) : MainIntent
     data object ClearStatusMessage : MainIntent
 }

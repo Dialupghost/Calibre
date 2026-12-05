@@ -533,8 +533,7 @@ class MainViewModel(
                         sortOrder = idx
                     )
                 }
-                if (intent.createStarterFolders) {
-                    val starterNames = listOf("TALK", "PLAY", "TOOLS", "WORK", "MEDIA", "GO")
+                if (intent.selectedFolderTitles.isNotEmpty()) {
                     val installedApps = database.appDao().getAllApps().filterNot { it.isHidden }
                     val folderKeywords = mapOf(
                         "TALK" to listOf("message", "sms", "phone", "dialer", "whatsapp", "telegram", "signal", "discord", "mail", "gmail", "contacts", "chat"),
@@ -542,10 +541,15 @@ class MainViewModel(
                         "TOOLS" to listOf("camera", "clock", "calc", "settings", "files", "notes", "keep", "recorder", "compass", "weather", "flashlight"),
                         "WORK" to listOf("docs", "sheets", "drive", "slack", "teams", "zoom", "notion", "outlook", "calendar", "office", "pdf", "github"),
                         "MEDIA" to listOf("spotify", "music", "youtube", "netflix", "podcast", "gallery", "photos", "vlc", "audible", "kindle", "radio"),
-                        "GO" to listOf("maps", "waze", "uber", "lyft", "transit", "flight", "airbnb", "wallet", "pay", "bank", "browser", "chrome", "firefox")
+                        "GO" to listOf("maps", "waze", "uber", "lyft", "transit", "flight", "airbnb", "wallet", "pay", "bank", "browser", "chrome", "firefox"),
+                        "SOCIAL" to listOf("instagram", "reddit", "twitter", "facebook", "tiktok", "snapchat", "threads", "bluesky", "linkedin"),
+                        "FINANCE" to listOf("bank", "wallet", "pay", "venmo", "cash", "paypal", "robinhood", "coinbase", "chase", "credit"),
+                        "CREATE" to listOf("camera", "photo", "lightroom", "canva", "figma", "sketch", "draw", "edit", "studio", "music")
                     )
-                    starterNames.forEachIndexed { idx, title ->
-                        val fId = "folder_${title.lowercase()}"
+                    intent.selectedFolderTitles.forEachIndexed { idx, rawTitle ->
+                        val title = rawTitle.trim().uppercase()
+                        if (title.isEmpty()) return@forEachIndexed
+                        val fId = "folder_${title.lowercase().replace(' ', '_')}_$idx"
                         database.folderDao().upsert(FolderEntity(id = fId, title = title))
                         slots += DialSlotEntity(
                             id = "slot_$fId",
@@ -554,10 +558,14 @@ class MainViewModel(
                             sortOrder = idx
                         )
                         val keywords = folderKeywords[title].orEmpty()
-                        val matched = installedApps.filter { app ->
-                            val hay = "${app.systemLabel} ${app.packageName}".lowercase()
-                            keywords.any { kw -> hay.contains(kw) }
-                        }.take(6)
+                        val matched = if (keywords.isNotEmpty()) {
+                            installedApps.filter { app ->
+                                val hay = "${app.systemLabel} ${app.packageName}".lowercase()
+                                keywords.any { kw -> hay.contains(kw) }
+                            }.take(6)
+                        } else {
+                            emptyList()
+                        }
                         if (matched.isNotEmpty()) {
                             database.folderDao().upsertMembers(
                                 matched.mapIndexed { mIdx, app ->

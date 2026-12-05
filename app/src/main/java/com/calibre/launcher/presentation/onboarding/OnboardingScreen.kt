@@ -3,6 +3,7 @@ package com.calibre.launcher.presentation.onboarding
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,7 +18,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Switch
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -33,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.calibre.launcher.data.prefs.DialLayout
 import com.calibre.launcher.data.prefs.Handedness
+import com.calibre.launcher.domain.search.SearchScorer
 import com.calibre.launcher.presentation.MainIntent
 import com.calibre.launcher.presentation.MainUiState
 
@@ -45,7 +47,11 @@ fun OnboardingScreen(
     val p = state.palette
     var step by remember { mutableIntStateOf(1) }
     var selectedApps by remember { mutableStateOf(setOf<String>()) }
-    var createStarterFolders by remember { mutableStateOf(true) }
+    var appFilter by remember { mutableStateOf("") }
+
+    val presetFolders = listOf("TALK", "PLAY", "TOOLS", "WORK", "MEDIA", "GO", "SOCIAL", "FINANCE", "CREATE")
+    var selectedFolders by remember { mutableStateOf(listOf("TALK", "PLAY", "TOOLS", "WORK", "MEDIA", "GO")) }
+    var customFolderInput by remember { mutableStateOf("") }
 
     Column(
         modifier = Modifier
@@ -63,7 +69,6 @@ fun OnboardingScreen(
         )
         Spacer(Modifier.height(12.dp))
 
-        // Step Body — always constrained with weight(1f) so the footer NEVER gets pushed off-screen
         when (step) {
             1 -> {
                 Column(
@@ -85,7 +90,6 @@ fun OnboardingScreen(
                         fontSize = 13.sp
                     )
                     Spacer(Modifier.height(12.dp))
-                    // LEFT THUMB on the left, RIGHT THUMB on the right
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -167,38 +171,90 @@ fun OnboardingScreen(
             }
 
             3 -> {
+                val filteredApps = remember(state.visibleApps, appFilter) {
+                    SearchScorer.filterAndRank(state.visibleApps, appFilter)
+                }
                 Column(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
                         text = "PIN YOUR CORE CHAMBERS",
                         color = p.active,
-                        fontSize = 22.sp,
+                        fontSize = 20.sp,
                         fontWeight = FontWeight.Bold
                     )
+
+                    // Folder options (toggle presets + add custom folders)
+                    Text("FOLDERS (${selectedFolders.size} SELECTED)", color = p.resting, fontSize = 10.sp)
+                    Row(
+                        modifier = Modifier.horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        val allFolderChoices = (presetFolders + selectedFolders).distinct()
+                        allFolderChoices.forEach { title ->
+                            val active = title in selectedFolders
+                            Text(
+                                text = if (active) "● $title" else "○ $title",
+                                color = if (active) p.accent else p.resting,
+                                fontSize = 11.sp,
+                                modifier = Modifier
+                                    .border(0.75.dp, if (active) p.accent else p.resting.copy(alpha = 0.4f))
+                                    .clickable {
+                                        selectedFolders = if (active) selectedFolders - title else selectedFolders + title
+                                    }
+                                    .padding(horizontal = 8.dp, vertical = 5.dp)
+                            )
+                        }
+                    }
+
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
-                            text = "Create starter folders (TALK, PLAY, TOOLS, WORK, MEDIA, GO)",
-                            color = p.active,
-                            fontSize = 13.sp,
+                        OutlinedTextField(
+                            value = customFolderInput,
+                            onValueChange = { customFolderInput = it },
+                            label = { Text("CUSTOM FOLDER", fontSize = 10.sp) },
+                            singleLine = true,
                             modifier = Modifier.weight(1f)
                         )
-                        Switch(checked = createStarterFolders, onCheckedChange = { createStarterFolders = it })
+                        Text(
+                            text = "+ ADD",
+                            color = p.accent,
+                            fontSize = 11.sp,
+                            modifier = Modifier
+                                .border(1.dp, p.accent)
+                                .clickable {
+                                    val clean = customFolderInput.trim().uppercase()
+                                    if (clean.isNotEmpty() && clean !in selectedFolders) {
+                                        selectedFolders = selectedFolders + clean
+                                    }
+                                    customFolderInput = ""
+                                }
+                                .padding(horizontal = 10.dp, vertical = 14.dp)
+                        )
                     }
+
+                    // Full searchable list of ALL installed apps
+                    OutlinedTextField(
+                        value = appFilter,
+                        onValueChange = { appFilter = it },
+                        label = { Text("SEARCH ALL APPS (${state.visibleApps.size})", fontSize = 10.sp) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
                     LazyColumn(
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        items(state.visibleApps.take(40), key = { it.componentKey }) { app ->
+                        items(filteredApps, key = { it.componentKey }) { app ->
                             val picked = app.componentKey in selectedApps
                             Row(
                                 modifier = Modifier
@@ -207,10 +263,14 @@ fun OnboardingScreen(
                                         selectedApps = if (picked) selectedApps - app.componentKey
                                         else selectedApps + app.componentKey
                                     }
-                                    .padding(vertical = 8.dp),
+                                    .padding(vertical = 7.dp),
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
-                                Text(app.displayName, color = if (picked) p.accent else p.active, fontSize = 14.sp)
+                                Text(
+                                    text = if (app.isWorkProfile) "${app.displayName} [W]" else app.displayName,
+                                    color = if (picked) p.accent else p.active,
+                                    fontSize = 14.sp
+                                )
                                 Text(
                                     text = if (picked) "● PINNED" else "○",
                                     color = if (picked) p.accent else p.resting,
@@ -265,7 +325,6 @@ fun OnboardingScreen(
 
         Spacer(Modifier.height(12.dp))
 
-        // Always-pinned navigation footer
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -298,7 +357,7 @@ fun OnboardingScreen(
                             onIntent(
                                 MainIntent.CompleteOnboarding(
                                     selectedAppKeys = selectedApps,
-                                    createStarterFolders = createStarterFolders
+                                    selectedFolderTitles = selectedFolders
                                 )
                             )
                         }
