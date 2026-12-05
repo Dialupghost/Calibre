@@ -164,6 +164,11 @@ class MainActivity : ComponentActivity() {
                                 fontPickerLauncher.launch(
                                     arrayOf("font/ttf", "font/otf", "application/octet-stream", "*/*")
                                 )
+                            },
+                            onRequestDefaultHomeRole = {
+                                HomeRoleHelper.createRequestHomeRoleIntent(this@MainActivity)?.let {
+                                    homeRoleLauncher.launch(it)
+                                }
                             }
                         )
 

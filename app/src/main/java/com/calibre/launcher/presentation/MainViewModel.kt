@@ -535,6 +535,15 @@ class MainViewModel(
                 }
                 if (intent.createStarterFolders) {
                     val starterNames = listOf("TALK", "PLAY", "TOOLS", "WORK", "MEDIA", "GO")
+                    val installedApps = database.appDao().getAllApps().filterNot { it.isHidden }
+                    val folderKeywords = mapOf(
+                        "TALK" to listOf("message", "sms", "phone", "dialer", "whatsapp", "telegram", "signal", "discord", "mail", "gmail", "contacts", "chat"),
+                        "PLAY" to listOf("game", "play", "steam", "twitch", "chess", "puzzle", "xbox", "playstation"),
+                        "TOOLS" to listOf("camera", "clock", "calc", "settings", "files", "notes", "keep", "recorder", "compass", "weather", "flashlight"),
+                        "WORK" to listOf("docs", "sheets", "drive", "slack", "teams", "zoom", "notion", "outlook", "calendar", "office", "pdf", "github"),
+                        "MEDIA" to listOf("spotify", "music", "youtube", "netflix", "podcast", "gallery", "photos", "vlc", "audible", "kindle", "radio"),
+                        "GO" to listOf("maps", "waze", "uber", "lyft", "transit", "flight", "airbnb", "wallet", "pay", "bank", "browser", "chrome", "firefox")
+                    )
                     starterNames.forEachIndexed { idx, title ->
                         val fId = "folder_${title.lowercase()}"
                         database.folderDao().upsert(FolderEntity(id = fId, title = title))
@@ -544,6 +553,18 @@ class MainViewModel(
                             targetId = fId,
                             sortOrder = idx
                         )
+                        val keywords = folderKeywords[title].orEmpty()
+                        val matched = installedApps.filter { app ->
+                            val hay = "${app.systemLabel} ${app.packageName}".lowercase()
+                            keywords.any { kw -> hay.contains(kw) }
+                        }.take(6)
+                        if (matched.isNotEmpty()) {
+                            database.folderDao().upsertMembers(
+                                matched.mapIndexed { mIdx, app ->
+                                    FolderMemberEntity(fId, app.componentKey, mIdx)
+                                }
+                            )
+                        }
                     }
                 }
                 if (slots.isNotEmpty()) {

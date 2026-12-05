@@ -60,7 +60,8 @@ fun ThemeStudioScreen(
     state: MainUiState,
     fontManager: FontManager,
     onIntent: (MainIntent) -> Unit,
-    onRequestImportFont: () -> Unit
+    onRequestImportFont: () -> Unit,
+    onRequestDefaultHomeRole: () -> Unit = {}
 ) {
     val palette = state.palette
     var selectedTab by remember { mutableIntStateOf(0) }
@@ -126,7 +127,7 @@ fun ThemeStudioScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             when (selectedTab) {
-                0 -> item { LayoutAndChromeTab(state, onIntent) }
+                0 -> item { LayoutAndChromeTab(state, onIntent, onRequestDefaultHomeRole) }
                 1 -> item { FontsAndSizesTab(state, fontManager, onIntent, onRequestImportFont) }
                 2 -> item { ColorsAndWallpaperTab(state, onIntent) }
                 else -> item { MotionAndHapticsTab(state, onIntent) }
@@ -161,7 +162,11 @@ private fun LiveMiniDialPreview(state: MainUiState) {
 }
 
 @Composable
-private fun LayoutAndChromeTab(state: MainUiState, onIntent: (MainIntent) -> Unit) {
+private fun LayoutAndChromeTab(
+    state: MainUiState,
+    onIntent: (MainIntent) -> Unit,
+    onRequestDefaultHomeRole: () -> Unit
+) {
     val p = state.palette
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         SectionLabel("DIAL RENDERER", p.resting)
@@ -217,8 +222,13 @@ private fun LayoutAndChromeTab(state: MainUiState, onIntent: (MainIntent) -> Uni
         )
 
         Spacer(Modifier.height(4.dp))
-        ActionPill("RE-RUN SETUP WIZARD", p.resting) {
-            onIntent(MainIntent.RerunOnboarding)
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            ActionPill("SET DEFAULT HOME", p.accent) {
+                onRequestDefaultHomeRole()
+            }
+            ActionPill("RE-RUN SETUP", p.resting) {
+                onIntent(MainIntent.RerunOnboarding)
+            }
         }
     }
 }
@@ -296,6 +306,15 @@ private fun FontsAndSizesTab(
             valueRange = 200f..900f
         )
 
+        SectionLabel("LETTER SPACING: ${String.format("%.2f", slotConfig.letterSpacingEm)} EM", p.resting)
+        Slider(
+            value = slotConfig.letterSpacingEm,
+            onValueChange = {
+                onIntent(MainIntent.UpdateTypographySlot(selectedSlot, slotConfig.copy(letterSpacingEm = it)))
+            },
+            valueRange = -0.02f..0.24f
+        )
+
         SectionLabel("CASING", p.resting)
         ChipRow(
             options = TextCaseMode.entries.map { it to it.name },
@@ -306,6 +325,30 @@ private fun FontsAndSizesTab(
                 onIntent(MainIntent.UpdateTypographySlot(selectedSlot, slotConfig.copy(textCase = mode)))
             }
         )
+
+        if (state.importedFonts.isNotEmpty()) {
+            SectionLabel("IMPORTED LOCAL FONTS (${state.importedFonts.size})", p.resting)
+            state.importedFonts.forEach { font ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .border(0.5.dp, p.resting.copy(alpha = 0.35f))
+                        .padding(horizontal = 10.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(font.displayName, color = p.active, fontSize = 13.sp)
+                    Text(
+                        text = "✕",
+                        color = p.resting,
+                        fontSize = 13.sp,
+                        modifier = Modifier
+                            .clickable { onIntent(MainIntent.DeleteImportedFont(font)) }
+                            .padding(horizontal = 6.dp)
+                    )
+                }
+            }
+        }
     }
 }
 
