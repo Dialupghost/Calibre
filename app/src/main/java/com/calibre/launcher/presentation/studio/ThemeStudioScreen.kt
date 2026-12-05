@@ -184,7 +184,7 @@ private fun LayoutAndChromeTab(state: MainUiState, onIntent: (MainIntent) -> Uni
 
         SectionLabel("HANDEDNESS (OR SWIPE-HOLD BOTTOM STRIP)", p.resting)
         ChipRow(
-            options = Handedness.entries.map { it to "${it.name} THUMB" },
+            options = listOf(Handedness.LEFT, Handedness.RIGHT).map { it to "${it.name} THUMB" },
             selected = state.prefs.handedness,
             accent = p.accent,
             resting = p.resting,
