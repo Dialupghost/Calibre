@@ -323,9 +323,15 @@ fun DualRingChronometerRenderer(
                                 }
                                 .combinedClickable(
                                     onClick = {
-                                        when (item) {
-                                            is DialItem.SoloApp -> onLaunchApp(item.app)
-                                            is DialItem.Folder -> onToggleFolder(item.folder.id)
+                                        if (absDelta >= 0.5f) {
+                                            physics.snapTo(idx, items.size)
+                                            renderOffset = physics.offsetSlots
+                                            onActiveIndexChanged(idx)
+                                        } else {
+                                            when (item) {
+                                                is DialItem.SoloApp -> onLaunchApp(item.app)
+                                                is DialItem.Folder -> onToggleFolder(item.folder.id)
+                                            }
                                         }
                                     },
                                     onLongClick = {

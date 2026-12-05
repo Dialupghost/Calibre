@@ -171,6 +171,7 @@ fun HomeScreen(
                         onActiveIndexChanged = { onIntent(MainIntent.SetActiveDialIndex(it)) },
                         onLaunchApp = { onIntent(MainIntent.LaunchApp(it)) },
                         onToggleFolder = { onIntent(MainIntent.ToggleFolder(it)) },
+                        onCollapseFolder = { onIntent(MainIntent.CollapseFolder) },
                         onLongPressApp = { onIntent(MainIntent.OpenAppActionSheet(it)) }
                     )
 

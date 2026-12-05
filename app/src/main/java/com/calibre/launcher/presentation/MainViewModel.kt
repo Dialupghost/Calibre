@@ -127,6 +127,7 @@ class MainViewModel(
                         val searchResults = SearchScorer.filterAndRank(visibleApps, prev.searchQuery)
                         val clampedActiveIndex = if (dialItems.isEmpty()) 0
                         else prev.activeDialIndex.coerceIn(0, dialItems.lastIndex)
+                        val validExpandedFolder = prev.expandedFolderId?.takeIf { it in foldersById }
 
                         prev.copy(
                             surface = nextSurface,
@@ -142,6 +143,7 @@ class MainViewModel(
                             folderMembers = membersByFolder,
                             dialItems = dialItems,
                             activeDialIndex = clampedActiveIndex,
+                            expandedFolderId = validExpandedFolder,
                             searchResults = searchResults,
                             unreadCounts = plat.unread,
                             playingPackages = plat.playing

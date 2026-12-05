@@ -73,6 +73,7 @@ fun PrecisionBezelRenderer(
     onActiveIndexChanged: (Int) -> Unit,
     onLaunchApp: (AppEntity) -> Unit,
     onToggleFolder: (String) -> Unit,
+    onCollapseFolder: () -> Unit = {},
     onLongPressApp: (AppEntity) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -128,6 +129,8 @@ fun PrecisionBezelRenderer(
 
     val currentOnLaunchApp by rememberUpdatedState(onLaunchApp)
     val currentOnToggleFolder by rememberUpdatedState(onToggleFolder)
+    val currentOnCollapseFolder by rememberUpdatedState(onCollapseFolder)
+    val currentExpandedFolderId by rememberUpdatedState(state.expandedFolderId)
     val currentHandedness by rememberUpdatedState(state.prefs.handedness)
 
     // Stable pointerInput(Unit) so scrolling NEVER cancels mid-gesture;
@@ -138,6 +141,10 @@ fun PrecisionBezelRenderer(
             .pointerInput(Unit) {
                 detectTapGestures(
                     onTap = {
+                        if (currentExpandedFolderId != null) {
+                            currentOnCollapseFolder()
+                            return@detectTapGestures
+                        }
                         val list = currentItems
                         if (list.isNotEmpty()) {
                             when (val focused = list[physics.activeIndex(list.size)]) {
@@ -190,6 +197,9 @@ fun PrecisionBezelRenderer(
                         }
 
                         if (!triggeredInward) {
+                            if (currentExpandedFolderId != null && abs(accumY) > 24f) {
+                                currentOnCollapseFolder()
+                            }
                             val crossed = physics.onDragDelta(dragAmount.y, list.size)
                             renderOffset = physics.offsetSlots
                             if (crossed != null) currentOnActiveChanged(crossed)
