@@ -89,6 +89,37 @@ class AppDiscoveryService(
                 }
             }
 
+            if (discovered.isEmpty()) {
+                // OEM fallback via PackageManager for primary user
+                val pm = context.packageManager
+                val mainIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+                val resolved = runCatching { pm.queryIntentActivities(mainIntent, 0) }.getOrDefault(emptyList())
+                val primarySerial = userManager.getSerialNumberForUser(primaryUser)
+                for (ri in resolved) {
+                    val pkg = ri.activityInfo.packageName
+                    if (pkg == context.packageName) continue
+                    val cls = ri.activityInfo.name
+                    val key = "$pkg/$cls#$primarySerial"
+                    val prev = existingByKey[key]
+                    discovered += AppEntity(
+                        componentKey = key,
+                        packageName = pkg,
+                        activityName = cls,
+                        userSerial = primarySerial,
+                        isWorkProfile = false,
+                        systemLabel = ri.loadLabel(pm).toString(),
+                        customAlias = prev?.customAlias,
+                        isHidden = prev?.isHidden ?: false,
+                        launchCount = prev?.launchCount ?: 0,
+                        lastLaunchedAt = prev?.lastLaunchedAt ?: 0L,
+                        overrideColorHex = prev?.overrideColorHex,
+                        overrideScale = prev?.overrideScale,
+                        overrideCase = prev?.overrideCase,
+                        overrideFontId = prev?.overrideFontId
+                    )
+                }
+            }
+
             if (discovered.isNotEmpty()) {
                 appDao.upsertAll(discovered)
                 appDao.deleteMissing(discovered.map { it.componentKey })

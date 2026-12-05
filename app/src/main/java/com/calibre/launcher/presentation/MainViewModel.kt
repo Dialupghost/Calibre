@@ -534,7 +534,7 @@ class MainViewModel(
                     )
                 }
                 if (intent.createStarterFolders) {
-                    val starterNames = listOf("TALK", "PLAY", "TOOLS")
+                    val starterNames = listOf("TALK", "PLAY", "TOOLS", "WORK", "MEDIA", "GO")
                     starterNames.forEachIndexed { idx, title ->
                         val fId = "folder_${title.lowercase()}"
                         database.folderDao().upsert(FolderEntity(id = fId, title = title))

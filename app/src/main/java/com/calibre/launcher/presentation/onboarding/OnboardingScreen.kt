@@ -185,7 +185,7 @@ fun OnboardingScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Create starter folders (TALK, PLAY, TOOLS)",
+                            text = "Create starter folders (TALK, PLAY, TOOLS, WORK, MEDIA, GO)",
                             color = p.active,
                             fontSize = 13.sp,
                             modifier = Modifier.weight(1f)
