@@ -33,9 +33,9 @@ jobs:
         run: |
           set -o pipefail
           if ! gradle testDebugUnitTest assembleDebug --no-daemon 2>&1 | tee build.log; then
-            ERR=$(grep -A 12 "What went wrong:" build.log | tr '\n' ' ')
+            ERR=$(grep -E "^e: " build.log | head -n 15 | tr '\n' ' ')
             if [ -z "$ERR" ]; then
-              ERR=$(tail -n 30 build.log | tr '\n' ' ')
+              ERR=$(grep -A 12 "What went wrong:" build.log | tr '\n' ' ')
             fi
             echo "::error title=Gradle Build Failed::$ERR"
             exit 1
