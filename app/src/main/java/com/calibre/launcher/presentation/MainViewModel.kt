@@ -468,6 +468,18 @@ class MainViewModel(
                 preferencesRepository.setShowWorkProfile(intent.show)
             }
 
+            is MainIntent.SetClockFormat -> scope.launch {
+                preferencesRepository.setClockFormat(intent.format)
+            }
+
+            is MainIntent.SetHeaderStyle -> scope.launch {
+                preferencesRepository.setHeaderStyle(intent.style)
+            }
+
+            is MainIntent.SetShowBattery -> scope.launch {
+                preferencesRepository.setShowBattery(intent.show)
+            }
+
             is MainIntent.UpdateTypographySlot -> scope.launch {
                 preferencesRepository.updateTypographySlot(intent.prefix, intent.config)
             }

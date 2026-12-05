@@ -319,6 +319,7 @@ fun PrecisionBezelRenderer(
                         transformOrigin = TransformOrigin(if (isRight) 1f else 0f, 0.5f)
                         this.translationY = translateY
                         this.translationX = translateX
+                        this.rotationZ = if (isRight) delta * 1.8f else -delta * 1.8f
                         this.scaleX = scale
                         this.scaleY = scale
                         this.alpha = alpha

@@ -38,6 +38,19 @@ enum class HapticLevel {
     CRISP
 }
 
+enum class ClockFormat {
+    H24_SECONDS,
+    H24,
+    H12,
+    H12_SECONDS
+}
+
+enum class HeaderStyle {
+    TELEMETRY,
+    MINIMAL,
+    EDITORIAL
+}
+
 enum class TextCaseMode {
     UPPERCASE,
     LOWERCASE,

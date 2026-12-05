@@ -6,11 +6,13 @@ import com.calibre.launcher.data.db.FolderEntity
 import com.calibre.launcher.data.db.ImportedFontEntity
 import com.calibre.launcher.data.prefs.BackgroundSurface
 import com.calibre.launcher.data.prefs.ChromeDensity
+import com.calibre.launcher.data.prefs.ClockFormat
 import com.calibre.launcher.data.prefs.ColorMode
 import com.calibre.launcher.data.prefs.DialLayout
 import com.calibre.launcher.data.prefs.FlapAnimationStyle
 import com.calibre.launcher.data.prefs.Handedness
 import com.calibre.launcher.data.prefs.HapticLevel
+import com.calibre.launcher.data.prefs.HeaderStyle
 import com.calibre.launcher.data.prefs.TypographySlotConfig
 import com.calibre.launcher.data.prefs.UserPreferences
 import com.calibre.launcher.data.theme.CalibreTheme
@@ -171,6 +173,9 @@ sealed interface MainIntent {
     data class SetHapticLevel(val level: HapticLevel) : MainIntent
     data class SetSynthClickAudio(val enabled: Boolean) : MainIntent
     data class SetShowWorkProfile(val show: Boolean) : MainIntent
+    data class SetClockFormat(val format: ClockFormat) : MainIntent
+    data class SetHeaderStyle(val style: HeaderStyle) : MainIntent
+    data class SetShowBattery(val show: Boolean) : MainIntent
     data class UpdateTypographySlot(val prefix: String, val config: TypographySlotConfig) : MainIntent
     data class ImportFontUri(val uri: Uri) : MainIntent
     data class DeleteImportedFont(val font: ImportedFontEntity) : MainIntent

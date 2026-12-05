@@ -41,11 +41,13 @@ import androidx.compose.ui.unit.sp
 import com.calibre.launcher.data.font.FontManager
 import com.calibre.launcher.data.prefs.BackgroundSurface
 import com.calibre.launcher.data.prefs.ChromeDensity
+import com.calibre.launcher.data.prefs.ClockFormat
 import com.calibre.launcher.data.prefs.ColorMode
 import com.calibre.launcher.data.prefs.DialLayout
 import com.calibre.launcher.data.prefs.FlapAnimationStyle
 import com.calibre.launcher.data.prefs.Handedness
 import com.calibre.launcher.data.prefs.HapticLevel
+import com.calibre.launcher.data.prefs.HeaderStyle
 import com.calibre.launcher.data.prefs.TextCaseMode
 import com.calibre.launcher.data.prefs.TypographySlotConfig
 import com.calibre.launcher.data.theme.CalibreTheme
@@ -194,6 +196,38 @@ private fun LayoutAndChromeTab(
             accent = p.accent,
             resting = p.resting,
             onSelect = { onIntent(MainIntent.SetHandedness(it)) }
+        )
+
+        SectionLabel("CLOCK FORMAT", p.resting)
+        ChipRow(
+            options = listOf(
+                ClockFormat.H24_SECONDS to "24H + SEC",
+                ClockFormat.H24 to "24H",
+                ClockFormat.H12 to "12H AM/PM",
+                ClockFormat.H12_SECONDS to "12H + SEC"
+            ),
+            selected = state.prefs.clockFormat,
+            accent = p.accent,
+            resting = p.resting,
+            onSelect = { onIntent(MainIntent.SetClockFormat(it)) }
+        )
+
+        SectionLabel("HEADER STYLE", p.resting)
+        ChipRow(
+            options = HeaderStyle.entries.map { it to it.name },
+            selected = state.prefs.headerStyle,
+            accent = p.accent,
+            resting = p.resting,
+            onSelect = { onIntent(MainIntent.SetHeaderStyle(it)) }
+        )
+
+        ToggleRow(
+            title = "Show Battery Percentage",
+            subtitle = "Display live battery telemetry in the top header",
+            checked = state.prefs.showBattery,
+            active = p.active,
+            resting = p.resting,
+            onCheckedChange = { onIntent(MainIntent.SetShowBattery(it)) }
         )
 
         ToggleRow(

@@ -47,7 +47,9 @@ import androidx.compose.ui.unit.sp
 import com.calibre.launcher.data.font.FontManager
 import com.calibre.launcher.data.prefs.BackgroundSurface
 import com.calibre.launcher.data.prefs.ChromeDensity
+import com.calibre.launcher.data.prefs.ClockFormat
 import com.calibre.launcher.data.prefs.DialLayout
+import com.calibre.launcher.data.prefs.HeaderStyle
 import com.calibre.launcher.domain.gesture.GestureArbitrator
 import com.calibre.launcher.domain.typography.TypographyResolver
 import com.calibre.launcher.presentation.AppSurface
@@ -77,12 +79,18 @@ fun HomeScreen(
     var dateText by remember { mutableStateOf("") }
     var batteryPct by remember { mutableIntStateOf(100) }
 
-    LaunchedEffect(Unit) {
-        val timeFmt = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
+    LaunchedEffect(state.prefs.clockFormat) {
+        val pattern = when (state.prefs.clockFormat) {
+            ClockFormat.H24_SECONDS -> "HH:mm:ss"
+            ClockFormat.H24 -> "HH:mm"
+            ClockFormat.H12 -> "h:mm a"
+            ClockFormat.H12_SECONDS -> "h:mm:ss a"
+        }
+        val timeFmt = SimpleDateFormat(pattern, Locale.getDefault())
         val dateFmt = SimpleDateFormat("EEE dd MMM", Locale.getDefault())
         while (true) {
             val now = Date()
-            timeText = timeFmt.format(now)
+            timeText = timeFmt.format(now).uppercase(Locale.getDefault())
             dateText = dateFmt.format(now).uppercase(Locale.getDefault())
             val batIntent = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
             val level = batIntent?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
@@ -110,34 +118,80 @@ fun HomeScreen(
             .statusBarsPadding()
             .navigationBarsPadding()
     ) {
-        // Top Telemetry Header
+        // Top Telemetry / Minimal / Editorial Header
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 20.dp, vertical = 12.dp)
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(text = timeText, style = headerStyle, color = palette.active)
-                Text(text = "BAT $batteryPct%", style = headerStyle, color = palette.resting)
-            }
-            Spacer(Modifier.height(2.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(text = dateText, style = headerStyle, color = palette.resting)
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            when (state.prefs.headerStyle) {
+                HeaderStyle.MINIMAL -> {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(text = timeText, style = headerStyle, color = palette.active)
+                        Text(
+                            text = if (state.prefs.showBattery) "$batteryPct% · CAL·${state.dialItems.size.toString().padStart(2, '0')}" else "CAL·${state.dialItems.size.toString().padStart(2, '0')}",
+                            style = headerStyle,
+                            color = palette.accent,
+                            modifier = Modifier.clickable { onIntent(MainIntent.OpenSurface(AppSurface.THEME_STUDIO)) }
+                        )
+                    }
+                }
+
+                HeaderStyle.EDITORIAL -> {
                     Text(
-                        text = "CAL·${state.dialItems.size.toString().padStart(2, '0')}",
-                        style = headerStyle,
-                        color = palette.accent,
-                        modifier = Modifier.clickable { onIntent(MainIntent.OpenSurface(AppSurface.THEME_STUDIO)) }
+                        text = timeText,
+                        style = headerStyle.copy(fontSize = 32.sp),
+                        color = palette.active
                     )
+                    Spacer(Modifier.height(2.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = if (state.prefs.showBattery) "$dateText · BAT $batteryPct%" else dateText,
+                            style = headerStyle,
+                            color = palette.resting
+                        )
+                        Text(
+                            text = "CAL·${state.dialItems.size.toString().padStart(2, '0')}",
+                            style = headerStyle,
+                            color = palette.accent,
+                            modifier = Modifier.clickable { onIntent(MainIntent.OpenSurface(AppSurface.THEME_STUDIO)) }
+                        )
+                    }
+                }
+
+                HeaderStyle.TELEMETRY -> {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(text = timeText, style = headerStyle, color = palette.active)
+                        if (state.prefs.showBattery) {
+                            Text(text = "BAT $batteryPct%", style = headerStyle, color = palette.resting)
+                        }
+                    }
+                    Spacer(Modifier.height(2.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(text = dateText, style = headerStyle, color = palette.resting)
+                        Text(
+                            text = "CAL·${state.dialItems.size.toString().padStart(2, '0')}",
+                            style = headerStyle,
+                            color = palette.accent,
+                            modifier = Modifier.clickable { onIntent(MainIntent.OpenSurface(AppSurface.THEME_STUDIO)) }
+                        )
+                    }
                 }
             }
             if (chrome != ChromeDensity.AIR) {

@@ -33,6 +33,9 @@ class PreferencesRepository(private val context: Context) {
         val HAPTIC_LEVEL = stringPreferencesKey("haptic_level")
         val SYNTH_CLICK_AUDIO = booleanPreferencesKey("synth_click_audio")
         val SHOW_WORK_PROFILE = booleanPreferencesKey("show_work_profile")
+        val CLOCK_FORMAT = stringPreferencesKey("clock_format")
+        val HEADER_STYLE = stringPreferencesKey("header_style")
+        val SHOW_BATTERY = booleanPreferencesKey("show_battery")
         val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
 
         fun slotFont(prefix: String) = stringPreferencesKey("${prefix}_font")
@@ -134,6 +137,18 @@ class PreferencesRepository(private val context: Context) {
 
     suspend fun setShowWorkProfile(show: Boolean) {
         context.calibreDataStore.edit { it[Keys.SHOW_WORK_PROFILE] = show }
+    }
+
+    suspend fun setClockFormat(format: ClockFormat) {
+        context.calibreDataStore.edit { it[Keys.CLOCK_FORMAT] = format.name }
+    }
+
+    suspend fun setHeaderStyle(style: HeaderStyle) {
+        context.calibreDataStore.edit { it[Keys.HEADER_STYLE] = style.name }
+    }
+
+    suspend fun setShowBattery(show: Boolean) {
+        context.calibreDataStore.edit { it[Keys.SHOW_BATTERY] = show }
     }
 
     suspend fun setOnboardingCompleted(completed: Boolean) {
