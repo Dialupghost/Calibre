@@ -89,7 +89,7 @@ fun PrecisionBezelRenderer(
     var renderOffset by remember { mutableFloatStateOf(state.activeDialIndex.toFloat()) }
     var isDragging by remember { mutableStateOf(false) }
     var slideInwardActive by remember { mutableStateOf(false) }
-    var slideMemberIndex by remember { mutableIntStateOf(0) }
+    var slideMemberIndex by remember { mutableStateOf(0) }
 
     LaunchedEffect(items.size) {
         if (items.isNotEmpty()) {
