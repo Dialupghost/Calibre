@@ -229,6 +229,34 @@ fun RotaryRolodexRenderer(
             .padding(horizontal = 20.dp),
         contentAlignment = Alignment.Center
     ) {
+        // Scroll-reactive drum sprocket ticks along both edges
+        if (chrome != ChromeDensity.AIR) {
+            androidx.compose.foundation.Canvas(modifier = Modifier.fillMaxSize()) {
+                val steps = 16
+                val topY = size.height * 0.14f
+                val botY = size.height * 0.86f
+                val phase = (renderOffset % 1f) * ((botY - topY) / steps)
+                for (i in 0..steps) {
+                    val y = (topY + (botY - topY) * (i / steps.toFloat()) + phase).coerceIn(topY, botY)
+                    val dist = abs((i / steps.toFloat()) - 0.5f) * 2f
+                    val len = (4f + 5f * (1f - dist)) * (if (isDragging) 1.35f else 1f)
+                    val color = lerp(palette.accent, palette.resting.copy(alpha = 0.2f), dist.coerceIn(0f, 1f))
+                    drawLine(
+                        color = color,
+                        start = androidx.compose.ui.geometry.Offset(0f, y),
+                        end = androidx.compose.ui.geometry.Offset(len.dp.toPx(), y),
+                        strokeWidth = 1.2.dp.toPx()
+                    )
+                    drawLine(
+                        color = color,
+                        start = androidx.compose.ui.geometry.Offset(size.width, y),
+                        end = androidx.compose.ui.geometry.Offset(size.width - len.dp.toPx(), y),
+                        strokeWidth = 1.2.dp.toPx()
+                    )
+                }
+            }
+        }
+
         val anchorInt = renderOffset.roundToInt()
         for (slotOffset in -3..3) {
             val rawSlot = anchorInt + slotOffset

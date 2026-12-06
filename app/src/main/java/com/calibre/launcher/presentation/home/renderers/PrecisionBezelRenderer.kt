@@ -88,6 +88,11 @@ fun PrecisionBezelRenderer(
     val physics = remember(detentPx) { RotaryPhysicsEngine(detentSpacingPx = detentPx) }
     var renderOffset by remember { mutableFloatStateOf(state.activeDialIndex.toFloat()) }
     var isDragging by remember { mutableStateOf(false) }
+    val dragEnergy by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = if (isDragging) 1f else 0f,
+        animationSpec = androidx.compose.animation.core.tween(durationMillis = 180),
+        label = "bezelDragEnergy"
+    )
     var slideInwardActive by remember { mutableStateOf(false) }
     var slideMemberIndex by remember { mutableStateOf(0) }
 
@@ -269,12 +274,12 @@ fun PrecisionBezelRenderer(
                 }
                 // Active focal needle at center
                 val centerY = size.height * 0.5f
-                val needleLen = if (isDragging) 22.dp.toPx() else 16.dp.toPx()
+                val needleLen = (16f + 8f * dragEnergy).dp.toPx()
                 drawLine(
                     color = palette.accent,
                     start = Offset(edgeX, centerY),
                     end = Offset(if (isRight) edgeX - needleLen else edgeX + needleLen, centerY),
-                    strokeWidth = 2.5.dp.toPx()
+                    strokeWidth = (2.2f + 0.8f * dragEnergy).dp.toPx()
                 )
             }
         }
