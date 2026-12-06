@@ -159,17 +159,31 @@ fun PrecisionBezelRenderer(
                 val velocityTracker = VelocityTracker()
                 var accumX = 0f
                 var accumY = 0f
-                var triggeredInward = false
                 detectDragGestures(
                     onDragStart = {
                         velocityTracker.resetTracking()
                         accumX = 0f
                         accumY = 0f
-                        triggeredInward = false
                         isDragging = true
                     },
                     onDragEnd = {
-                        if (!triggeredInward) {
+                        val list = currentItems
+                        val isInward = when (currentHandedness) {
+                            Handedness.RIGHT -> accumX < -64f
+                            Handedness.LEFT -> accumX > 64f
+                        }
+                        val isOutward = when (currentHandedness) {
+                            Handedness.RIGHT -> accumX > 64f
+                            Handedness.LEFT -> accumX < -64f
+                        }
+                        if (list.isNotEmpty() && isInward && abs(accumX) > abs(accumY) * 1.45f) {
+                            when (val focused = list[physics.activeIndex(list.size)]) {
+                                is DialItem.SoloApp -> currentOnLaunchApp(focused.app)
+                                is DialItem.Folder -> currentOnToggleFolder(focused.folder.id)
+                            }
+                        } else if (isOutward && abs(accumX) > abs(accumY) * 1.45f && currentExpandedFolderId != null) {
+                            currentOnCollapseFolder()
+                        } else {
                             physics.onFling(velocityTracker.calculateVelocity().y)
                         }
                         isDragging = false
@@ -183,36 +197,12 @@ fun PrecisionBezelRenderer(
                         val list = currentItems
                         if (list.isEmpty()) return@detectDragGestures
 
-                        val isInward = when (currentHandedness) {
-                            Handedness.RIGHT -> accumX < -54f
-                            Handedness.LEFT -> accumX > 54f
-                        }
-                        val isOutward = when (currentHandedness) {
-                            Handedness.RIGHT -> accumX > 54f
-                            Handedness.LEFT -> accumX < -54f
-                        }
-                        if (!triggeredInward && isInward && abs(accumX) > abs(accumY) * 1.45f) {
-                            triggeredInward = true
-                            when (val focused = list[physics.activeIndex(list.size)]) {
-                                is DialItem.SoloApp -> currentOnLaunchApp(focused.app)
-                                is DialItem.Folder -> currentOnToggleFolder(focused.folder.id)
-                            }
-                            return@detectDragGestures
-                        }
-                        if (!triggeredInward && isOutward && abs(accumX) > abs(accumY) * 1.45f && currentExpandedFolderId != null) {
-                            triggeredInward = true
+                        if (currentExpandedFolderId != null && abs(accumY) > 24f) {
                             currentOnCollapseFolder()
-                            return@detectDragGestures
                         }
-
-                        if (!triggeredInward) {
-                            if (currentExpandedFolderId != null && abs(accumY) > 24f) {
-                                currentOnCollapseFolder()
-                            }
-                            val crossed = physics.onDragDelta(dragAmount.y, list.size)
-                            renderOffset = physics.offsetSlots
-                            if (crossed != null) currentOnActiveChanged(crossed)
-                        }
+                        val crossed = physics.onDragDelta(dragAmount.y, list.size)
+                        renderOffset = physics.offsetSlots
+                        if (crossed != null) currentOnActiveChanged(crossed)
                     }
                 )
             }
