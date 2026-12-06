@@ -286,6 +286,14 @@ fun RotaryRolodexRenderer(
                             overflow = TextOverflow.Ellipsis
                         )
                     }
+                    if (absDelta < 0.5f && !isExpanded && chrome != ChromeDensity.AIR) {
+                        Box(
+                            modifier = Modifier
+                                .width(18.dp)
+                                .height(1.dp)
+                                .background(palette.accent.copy(alpha = 0.65f))
+                        )
+                    }
 
                     val badge = when {
                         item.isPlayingMedia -> "PLAYING"

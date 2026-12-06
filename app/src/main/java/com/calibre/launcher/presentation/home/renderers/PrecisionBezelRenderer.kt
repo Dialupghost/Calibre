@@ -449,14 +449,17 @@ fun PrecisionBezelRenderer(
                             )
                             val branch = if (idx == drawerFolder.members.lastIndex) "└─" else "├─"
                             val num = (idx + 1).toString().padStart(2, '0')
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .combinedClickable(
-                                        onClick = { onLaunchApp(member) },
-                                        onLongClick = { onLongPressApp(member) }
-                                    )
-                                    .padding(vertical = 6.dp),
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .background(
+                                            if (highlighted) palette.accent.copy(alpha = 0.14f) else Color.Transparent
+                                        )
+                                        .combinedClickable(
+                                            onClick = { onLaunchApp(member) },
+                                            onLongClick = { onLongPressApp(member) }
+                                        )
+                                        .padding(vertical = 6.dp, horizontal = 4.dp),
                                 horizontalArrangement = if (isRight) Arrangement.End else Arrangement.Start,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {

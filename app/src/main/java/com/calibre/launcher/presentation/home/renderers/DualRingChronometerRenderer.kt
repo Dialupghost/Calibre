@@ -229,19 +229,32 @@ fun DualRingChronometerRenderer(
                             fontManager = fontManager,
                             importedFonts = state.importedFonts
                         )
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .then(
-                                    if (chrome != ChromeDensity.AIR) {
-                                        Modifier.border(1.dp, palette.accent.copy(alpha = 0.65f))
-                                    } else {
-                                        Modifier
-                                    }
-                                )
-                                .padding(12.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
+                            if (isRight && chrome != ChromeDensity.AIR) {
+                                Box(
+                                    modifier = Modifier
+                                        .width(1.dp)
+                                        .height(140.dp)
+                                        .background(palette.resting.copy(alpha = 0.28f))
+                                )
+                                Spacer(Modifier.width(10.dp))
+                            }
+                            Column(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .then(
+                                        if (chrome != ChromeDensity.AIR) {
+                                            Modifier.border(1.dp, palette.accent.copy(alpha = 0.65f))
+                                        } else {
+                                            Modifier
+                                        }
+                                    )
+                                    .padding(12.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
                             if (activeItem.members.isEmpty()) {
                                 Text("EMPTY FOLDER", color = palette.resting, fontSize = 11.sp)
                             } else {
@@ -273,6 +286,16 @@ fun DualRingChronometerRenderer(
                                         }
                                     }
                                 }
+                            }
+                        }
+                            if (!isRight && chrome != ChromeDensity.AIR) {
+                                Spacer(Modifier.width(10.dp))
+                                Box(
+                                    modifier = Modifier
+                                        .width(1.dp)
+                                        .height(140.dp)
+                                        .background(palette.resting.copy(alpha = 0.28f))
+                                )
                             }
                         }
                     }
