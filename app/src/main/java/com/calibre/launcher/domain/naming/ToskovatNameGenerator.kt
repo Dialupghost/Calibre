@@ -72,29 +72,49 @@ object ToskovatNameGenerator {
         "Whispered", "Traced", "Lost", "Found", "Written", "Sealed"
     )
 
+    private val recentNames = ArrayDeque<String>()
+
     fun generate(random: Random = Random.Default): String {
         fun List<String>.pick() = this[random.nextInt(size)]
-        return when (random.nextInt(20)) {
-            0 -> "${nouns.pick()} in the ${places.pick()}"
-            1 -> "The ${nouns.pick()} at ${hours.pick()}"
-            2 -> "${substances.pick()} on ${surfaces.pick()}"
-            3 -> "Nocturne for the ${plurals.pick()}"
-            4 -> "A ${adjectives.pick()} ${objects.pick()}"
-            5 -> "${adjectives.pick()} ${objects.pick()}"
-            6 -> "Last ${nouns.pick()}, ${cities.pick()}"
-            7 -> "Something Behind the ${surfaces.pick()}"
-            8 -> "${adjectives.pick()} ${nouns.pick()} at ${hours.pick()}"
-            9 -> "Forgive Me in ${substances.pick()}"
-            10 -> "${objects.pick()} from the ${places.pick()}"
-            11 -> "${verbs.pick()} in ${substances.pick()}"
-            12 -> "Two ${plurals.pick()} at ${hours.pick()}"
-            13 -> "${nouns.pick()} & ${substances.pick()}"
-            14 -> "Notes on ${adjectives.pick()} ${surfaces.pick()}"
-            15 -> "Dear ${plurals.pick()}, ${cities.pick()}"
-            16 -> "${verbs.pick()} on ${surfaces.pick()}"
-            17 -> "Before ${hours.pick()}, ${substances.pick()}"
-            18 -> "The ${adjectives.pick()} ${places.pick()}"
-            else -> "${objects.pick()} for ${adjectives.pick()} ${nouns.pick()}"
+        repeat(8) {
+            val candidate = when (random.nextInt(30)) {
+                0 -> "${nouns.pick()} in the ${places.pick()}"
+                1 -> "The ${nouns.pick()} at ${hours.pick()}"
+                2 -> "${substances.pick()} on ${surfaces.pick()}"
+                3 -> "Nocturne for the ${plurals.pick()}"
+                4 -> "A ${adjectives.pick()} ${objects.pick()}"
+                5 -> "${adjectives.pick()} ${objects.pick()}"
+                6 -> "Last ${nouns.pick()}, ${cities.pick()}"
+                7 -> "Something Behind the ${surfaces.pick()}"
+                8 -> "${adjectives.pick()} ${nouns.pick()} at ${hours.pick()}"
+                9 -> "Forgive Me in ${substances.pick()}"
+                10 -> "${objects.pick()} from the ${places.pick()}"
+                11 -> "${verbs.pick()} in ${substances.pick()}"
+                12 -> "Two ${plurals.pick()} at ${hours.pick()}"
+                13 -> "${nouns.pick()} & ${substances.pick()}"
+                14 -> "Notes on ${adjectives.pick()} ${surfaces.pick()}"
+                15 -> "Dear ${plurals.pick()}, ${cities.pick()}"
+                16 -> "${verbs.pick()} on ${surfaces.pick()}"
+                17 -> "Before ${hours.pick()}, ${substances.pick()}"
+                18 -> "The ${adjectives.pick()} ${places.pick()}"
+                19 -> "${objects.pick()} for ${adjectives.pick()} ${nouns.pick()}"
+                20 -> "Still ${verbs.pick()} at ${hours.pick()}"
+                21 -> "${cities.pick()} After ${substances.pick()}"
+                22 -> "Where the ${plurals.pick()} ${verbs.pick()}"
+                23 -> "Half a ${nouns.pick()} in ${cities.pick()}"
+                24 -> "Until ${hours.pick()} in the ${places.pick()}"
+                25 -> "${substances.pick()}, ${adjectives.pick()} & ${adjectives.pick()}"
+                26 -> "Every ${nouns.pick()} ${verbs.pick()}"
+                27 -> "Almost ${cities.pick()}"
+                28 -> "No ${plurals.pick()} Left at ${hours.pick()}"
+                else -> "Inside the ${adjectives.pick()} ${places.pick()}"
+            }
+            if (candidate !in recentNames) {
+                recentNames.addLast(candidate)
+                if (recentNames.size > 24) recentNames.removeFirst()
+                return candidate
+            }
         }
+        return "${adjectives.pick()} ${nouns.pick()} at ${hours.pick()}"
     }
 }

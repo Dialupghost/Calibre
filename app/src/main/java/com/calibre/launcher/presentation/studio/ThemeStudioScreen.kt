@@ -435,10 +435,11 @@ private fun ColorsAndWallpaperTab(state: MainUiState, onIntent: (MainIntent) -> 
         ChipRow(
             options = listOf(
                 "any" to "SURPRISE",
+                "pastel" to "PASTEL",
+                "monochrome" to "MONOCHROME",
                 "pop" to "LOUD POP",
                 "ladder" to "GREY LADDER",
-                "neon" to "NEON",
-                "pastel" to "PASTEL"
+                "neon" to "NEON"
             ),
             selected = state.randomMood,
             accent = p.accent,

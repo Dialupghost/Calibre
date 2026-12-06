@@ -181,6 +181,14 @@ object ColorResolver {
         val accent: String
 
         when (effectiveMood) {
+            "monochrome" -> {
+                val dark = random.nextBoolean()
+                bg = if (dark) hslToHex(0f, 0f, r(2f, 10f)) else hslToHex(0f, 0f, r(92f, 99f))
+                active = if (dark) hslToHex(0f, 0f, r(90f, 99f)) else hslToHex(0f, 0f, r(4f, 14f))
+                resting = hslToHex(0f, 0f, if (dark) r(36f, 52f) else r(48f, 64f))
+                accent = hslToHex(0f, 0f, if (dark) r(72f, 86f) else r(20f, 34f))
+            }
+
             "ladder" -> {
                 bg = hslToHex(hue, r(0f, 8f), r(3f, 8f))
                 resting = hslToHex(hue, r(0f, 6f), r(32f, 40f))
