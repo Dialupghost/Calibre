@@ -187,12 +187,21 @@ fun PrecisionBezelRenderer(
                             Handedness.RIGHT -> accumX < -54f
                             Handedness.LEFT -> accumX > 54f
                         }
+                        val isOutward = when (currentHandedness) {
+                            Handedness.RIGHT -> accumX > 54f
+                            Handedness.LEFT -> accumX < -54f
+                        }
                         if (!triggeredInward && isInward && abs(accumX) > abs(accumY) * 1.45f) {
                             triggeredInward = true
                             when (val focused = list[physics.activeIndex(list.size)]) {
                                 is DialItem.SoloApp -> currentOnLaunchApp(focused.app)
                                 is DialItem.Folder -> currentOnToggleFolder(focused.folder.id)
                             }
+                            return@detectDragGestures
+                        }
+                        if (!triggeredInward && isOutward && abs(accumX) > abs(accumY) * 1.45f && currentExpandedFolderId != null) {
+                            triggeredInward = true
+                            currentOnCollapseFolder()
                             return@detectDragGestures
                         }
 

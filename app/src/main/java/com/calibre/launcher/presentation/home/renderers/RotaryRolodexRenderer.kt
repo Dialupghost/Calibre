@@ -167,6 +167,10 @@ fun RotaryRolodexRenderer(
                             com.calibre.launcher.data.prefs.Handedness.RIGHT -> accumX < -54f
                             com.calibre.launcher.data.prefs.Handedness.LEFT -> accumX > 54f
                         }
+                        val isOutward = when (currentHandedness) {
+                            com.calibre.launcher.data.prefs.Handedness.RIGHT -> accumX > 54f
+                            com.calibre.launcher.data.prefs.Handedness.LEFT -> accumX < -54f
+                        }
                         if (!triggeredInward && isInward && abs(accumX) > abs(accumY) * 1.45f) {
                             triggeredInward = true
                             when (val focused = list[physics.activeIndex(list.size)]) {
@@ -174,6 +178,14 @@ fun RotaryRolodexRenderer(
                                 is DialItem.Folder -> currentOnToggleFolder(focused.folder.id)
                             }
                             return@detectDragGestures
+                        }
+                        if (!triggeredInward && isOutward && abs(accumX) > abs(accumY) * 1.45f) {
+                            val focused = list[physics.activeIndex(list.size)]
+                            if (focused is DialItem.Folder && state.expandedFolderId == focused.folder.id) {
+                                triggeredInward = true
+                                currentOnToggleFolder(focused.folder.id)
+                                return@detectDragGestures
+                            }
                         }
 
                         if (!triggeredInward) {

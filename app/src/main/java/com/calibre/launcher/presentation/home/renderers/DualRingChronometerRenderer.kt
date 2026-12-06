@@ -181,6 +181,11 @@ fun DualRingChronometerRenderer(
                         ) {
                             slideInwardActive = true
                             dragAccumY = 0f
+                        } else if (slideInwardActive &&
+                            !GestureArbitrator.isInwardSlide(currentHandedness, dragAccumX)
+                        ) {
+                            // Sliding back outward cancels the 1-stroke folder launch
+                            slideInwardActive = false
                         }
 
                         if (slideInwardActive && curItem is DialItem.Folder) {
