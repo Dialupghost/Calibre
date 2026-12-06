@@ -3,72 +3,65 @@ package com.calibre.launcher.domain.naming
 import kotlin.random.Random
 
 /**
- * Phrasal Toskovat-style editorial name generator with anti-repeat template & word tracking.
+ * Phrasal Toskovat-style editorial name generator:
+ * edgy, visceral, poignantly brutal, and unsentimental, with template & name anti-repeat tracking.
  */
 object ToskovatNameGenerator {
 
     private val nouns = listOf(
-        "Cigarette", "Hymn", "Confession", "Vow", "Eulogy", "Prayer", "Alibi", "Memory",
-        "Static", "Fever", "Echo", "Shadow", "Rumor", "Lullaby", "Promise", "Secret",
-        "Ghost", "Sigh", "Truce", "Mirage", "Relic", "Wound", "Whisper", "Spark",
-        "Metronome", "Silhouette", "Postscript", "Omen", "Reverie", "Confetti"
+        "Funeral", "Autopsy", "Alibi", "Eulogy", "Confession", "Bruise", "Overdose",
+        "Wreckage", "Grief", "Betrayal", "Ash", "Scars", "Ransom", "Verdict",
+        "Vow", "Fever", "Silence", "Guilt", "Truce", "Bite", "Penance", "Sickness",
+        "Divorce", "Aftermath", "Heresy", "Static"
     )
 
     private val places = listOf(
-        "Chapel", "Lobby", "Stairwell", "Backseat", "Hallway", "Balcony", "Elevator",
-        "Subway", "Motel", "Alley", "Terrace", "Corridor", "Diner", "Overpass",
-        "Greenhouse", "Platform", "Attic", "Basement", "Courtyard", "Vestibule",
-        "Bodega", "Laundromat", "Rooftop", "Waiting Room"
+        "Morgue", "Confessional", "Backseat", "Stairwell", "Motel", "Alley", "ICU",
+        "Chapel", "Basement", "Overpass", "Graveyard", "Waiting Room", "Bathroom Floor",
+        "Police Station", "Empty Church", "Emergency Exit", "Subway", "Detox"
     )
 
     private val hours = listOf(
-        "3 AM", "Dawn", "Dusk", "Midnight", "Closing Time", "Last Call", "First Light",
-        "Noon", "Sundown", "4:15 AM", "Daybreak", "Curfew", "Twilight", "Afterhours",
-        "Half Past Two", "Blue Hour", "Golden Hour", "The End of July"
+        "3 AM", "Closing Time", "Last Call", "The Funeral", "Visiting Hours",
+        "Dawn", "Curfew", "Midnight", "Daybreak", "4:15 AM", "The Wake", "The Verdict"
     )
 
     private val adjectives = listOf(
-        "Borrowed", "Cold", "Velvet", "Broken", "Quiet", "Empty", "Faded", "Bitter",
-        "Pale", "Restless", "Heavy", "Tender", "Distant", "Silver", "Sleepless", "Hollow",
-        "Salt-Stained", "Unfinished", "Rain-Soaked", "Warm", "Torn", "Half-Remembered",
-        "Threadbare", "Luminous", "Smoked", "Fragile", "Stolen", "Unspoken"
+        "Unforgivable", "Bitter", "Hollow", "Cold", "Rotten", "Bloodstained", "Broken",
+        "Dead", "Merciless", "Starving", "Sleepless", "Violent", "Filthy", "Pale",
+        "Ugly", "Numb", "Choking", "Buried", "Ruined", "Unwanted", "Feral", "Cruel"
     )
 
     private val substances = listOf(
-        "Rainwater", "Ashes", "Ink", "Gasoline", "Smoke", "Salt", "Rust", "Perfume",
-        "Honey", "Dust", "Gin", "Steam", "Wax", "Fog", "Turpentine", "Espresso",
-        "Chalk", "Amber", "Lavender", "Ozone", "Saffron", "Cedar"
+        "Bleach", "Gasoline", "Ash", "Blood", "Rust", "Salt", "Smoke", "Bile",
+        "Rainwater", "Gin", "Gunpowder", "Ink", "Tar", "Glass", "Chlorine", "Dirt"
     )
 
     private val surfaces = listOf(
-        "Asphalt", "Velvet", "Porcelain", "Concrete", "Glass", "Linen", "Chrome",
-        "Marble", "Wood", "Paper", "Wool", "Leather", "Tile", "Brass", "Slate",
-        "Formica", "Terrazzo", "Mahogany"
+        "Concrete", "Asphalt", "Porcelain", "Tile", "Linoleum", "Steel", "Glass",
+        "Pavement", "Carpet", "Wood", "Chrome", "Skin"
     )
 
     private val plurals = listOf(
-        "Saints", "Strangers", "Ghosts", "Runaways", "Sleepers", "Lovers", "Waiters",
-        "Witnesses", "Dreamers", "Passengers", "Exiles", "Keepers", "Drifters",
-        "Musicians", "Bystanders", "Collectors"
+        "Sinners", "Strangers", "Liars", "Ghosts", "Cowards", "Witnesses", "Survivors",
+        "Addicts", "Traitors", "Bastards", "Mourners", "Accomplices", "Runaways"
     )
 
     private val objects = listOf(
-        "Letter", "Coat", "Key", "Matchbook", "Cassette", "Receipt", "Voicemail",
-        "Ticket", "Watch", "Souvenir", "Telegram", "Postcard", "Polaroid",
-        "Monologue", "Folio", "Nocturne", "Umbrella", "Lighter", "Notebook",
-        "Record", "Envelope", "Compass"
+        "Knife", "Voicemail", "Receipt", "Cigarette", "Obituary", "Alibi", "Key",
+        "Matchbook", "Teeth", "Prescription", "Letter", "Razor", "Coffin", "Badge",
+        "Photograph", "Will", "Noose", "Ticket"
     )
 
     private val fragments = listOf(
-        "Wrong City", "Dead Channel", "Empty Station", "Silent Room", "Open Window",
-        "Half Light", "Cold Engine", "Wrong Floor", "Last Exit", "Empty Theater",
-        "Quiet Harbor", "Missing Page", "Closed Border", "Fading Signal"
+        "No One Came", "Too Late", "Wrong Body", "Empty Casket", "Dead Channel",
+        "Still Breathing", "Never Forgiven", "Left Bleeding", "No Witnesses",
+        "Burnt Bridge", "Cold Hands", "Nothing Left"
     )
 
     private val verbs = listOf(
-        "Kept", "Left", "Spilled", "Folded", "Burned", "Pressed", "Whispered",
-        "Traced", "Lost", "Found", "Written", "Sealed", "Forgotten", "Borrowed",
-        "Mended", "Carried"
+        "Buried", "Choked", "Bleed", "Forgotten", "Burned", "Swallowed", "Abandoned",
+        "Shattered", "Bitten", "Stolen", "Erased", "Ruined", "Kept", "Spilled"
     )
 
     private val recentNames = ArrayDeque<String>()
@@ -81,26 +74,26 @@ object ToskovatNameGenerator {
             if (tpl in recentTemplates) return@repeat
             val candidate = when (tpl) {
                 0 -> "${nouns.pick()} in the ${places.pick()}"
-                1 -> "The ${nouns.pick()} at ${hours.pick()}"
+                1 -> "Born ${verbs.pick()} at ${hours.pick()}"
                 2 -> "${substances.pick()} on ${surfaces.pick()}"
-                3 -> "Nocturne for the ${plurals.pick()}"
-                4 -> "A ${adjectives.pick()} ${objects.pick()}"
+                3 -> "Nocturne for ${adjectives.pick()} ${plurals.pick()}"
+                4 -> "An ${adjectives.pick()} ${objects.pick()}"
                 5 -> "Last ${nouns.pick()}, ${fragments.pick()}"
-                6 -> "Something Behind the ${surfaces.pick()}"
+                6 -> "Things We ${verbs.pick()} in ${substances.pick()}"
                 7 -> "${adjectives.pick()} ${nouns.pick()} at ${hours.pick()}"
                 8 -> "Forgive Me in ${substances.pick()}"
                 9 -> "${objects.pick()} from the ${places.pick()}"
                 10 -> "${verbs.pick()} in ${substances.pick()}"
                 11 -> "Two ${plurals.pick()} at ${hours.pick()}"
-                12 -> "Notes on ${adjectives.pick()} ${surfaces.pick()}"
+                12 -> "Silent at the ${places.pick()}"
                 13 -> "Dear ${plurals.pick()}, ${fragments.pick()}"
                 14 -> "${verbs.pick()} on ${surfaces.pick()}"
                 15 -> "Before ${hours.pick()}, ${substances.pick()}"
                 16 -> "${objects.pick()} for ${adjectives.pick()} ${plurals.pick()}"
                 17 -> "Still ${verbs.pick()} at ${hours.pick()}"
-                18 -> "${fragments.pick()} After ${substances.pick()}"
-                19 -> "Where the ${plurals.pick()} Go"
-                20 -> "Half a ${objects.pick()} in ${fragments.pick()}"
+                18 -> "${fragments.pick()} After ${nouns.pick()}"
+                19 -> "Where the ${plurals.pick()} ${verbs.pick()}"
+                20 -> "Empty ${objects.pick()} in ${places.pick()}"
                 21 -> "Until ${hours.pick()} in the ${places.pick()}"
                 22 -> "Every ${objects.pick()} ${verbs.pick()}"
                 else -> "Inside the ${adjectives.pick()} ${places.pick()}"
@@ -113,6 +106,6 @@ object ToskovatNameGenerator {
                 return candidate
             }
         }
-        return "${adjectives.pick()} ${objects.pick()} at ${hours.pick()}"
+        return "${adjectives.pick()} ${nouns.pick()} at ${hours.pick()}"
     }
 }
