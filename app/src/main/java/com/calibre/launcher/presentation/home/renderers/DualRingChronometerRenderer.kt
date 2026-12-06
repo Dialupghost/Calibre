@@ -205,6 +205,39 @@ fun DualRingChronometerRenderer(
             }
             .padding(horizontal = 16.dp)
     ) {
+        // Live rotating chronometer ring gauge in background
+        if (chrome != ChromeDensity.AIR) {
+            Canvas(modifier = Modifier.fillMaxSize()) {
+                val centerX = if (isRight) size.width * 0.72f else size.width * 0.28f
+                val centerY = size.height * 0.5f
+                val ringRadius = size.minDimension * 0.42f
+                drawCircle(
+                    color = palette.resting.copy(alpha = 0.16f),
+                    radius = ringRadius,
+                    center = Offset(centerX, centerY),
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx())
+                )
+                drawCircle(
+                    color = palette.accent.copy(alpha = if (isTouched) 0.35f else 0.14f),
+                    radius = ringRadius * 0.76f,
+                    center = Offset(centerX, centerY),
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx())
+                )
+                val baseAngle = renderOffset * 0.35f
+                for (t in 0 until 24) {
+                    val a = baseAngle + (t / 24f) * (2f * Math.PI.toFloat())
+                    val innerR = ringRadius * (if (t % 6 == 0) 0.88f else 0.94f)
+                    val outerR = ringRadius
+                    drawLine(
+                        color = if (t % 6 == 0) palette.accent.copy(alpha = 0.55f) else palette.resting.copy(alpha = 0.25f),
+                        start = Offset(centerX + innerR * kotlin.math.cos(a), centerY + innerR * kotlin.math.sin(a)),
+                        end = Offset(centerX + outerR * kotlin.math.cos(a), centerY + outerR * kotlin.math.sin(a)),
+                        strokeWidth = if (t % 6 == 0) 1.6.dp.toPx() else 0.9.dp.toPx()
+                    )
+                }
+            }
+        }
+
         val baseStyle = TypographyResolver.resolveStyle(
             slot = state.prefs.restingDialSlot,
             fontManager = fontManager,

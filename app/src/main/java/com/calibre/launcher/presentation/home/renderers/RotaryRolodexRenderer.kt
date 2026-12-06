@@ -42,6 +42,7 @@ import com.calibre.launcher.data.prefs.ChromeDensity
 import com.calibre.launcher.domain.color.ColorResolver
 import com.calibre.launcher.domain.rotary.RotaryPhysicsEngine
 import com.calibre.launcher.domain.typography.TypographyResolver
+import com.calibre.launcher.domain.gesture.GestureArbitrator
 import com.calibre.launcher.presentation.DialItem
 import com.calibre.launcher.presentation.MainUiState
 import kotlin.math.abs
@@ -75,6 +76,8 @@ fun RotaryRolodexRenderer(
     val physics = remember(detentPx) { RotaryPhysicsEngine(detentSpacingPx = detentPx) }
     var renderOffset by remember { mutableFloatStateOf(state.activeDialIndex.toFloat()) }
     var isDragging by remember { mutableStateOf(false) }
+    var slideInwardActive by remember { mutableStateOf(false) }
+    var slideMemberIndex by remember { mutableStateOf(0) }
 
     LaunchedEffect(items.size) {
         if (items.isNotEmpty()) {
@@ -140,41 +143,53 @@ fun RotaryRolodexRenderer(
                 val velocityTracker = VelocityTracker()
                 var accumX = 0f
                 var accumY = 0f
+                var slideDragY = 0f
                 detectDragGestures(
                     onDragStart = {
                         velocityTracker.resetTracking()
                         accumX = 0f
                         accumY = 0f
+                        slideDragY = 0f
+                        slideInwardActive = false
                         isDragging = true
                     },
                     onDragEnd = {
                         val list = currentItems
-                        val isInward = when (currentHandedness) {
-                            com.calibre.launcher.data.prefs.Handedness.RIGHT -> accumX < -64f
-                            com.calibre.launcher.data.prefs.Handedness.LEFT -> accumX > 64f
-                        }
-                        val isOutward = when (currentHandedness) {
-                            com.calibre.launcher.data.prefs.Handedness.RIGHT -> accumX > 64f
-                            com.calibre.launcher.data.prefs.Handedness.LEFT -> accumX < -64f
-                        }
-                        if (list.isNotEmpty() && isInward && abs(accumX) > abs(accumY) * 1.45f) {
-                            when (val focused = list[physics.activeIndex(list.size)]) {
-                                is DialItem.SoloApp -> currentOnLaunchApp(focused.app)
-                                is DialItem.Folder -> currentOnToggleFolder(focused.folder.id)
+                        val curItem = if (list.isNotEmpty()) list[physics.activeIndex(list.size)] else null
+                        if (slideInwardActive && curItem is DialItem.Folder) {
+                            curItem.members.getOrNull(slideMemberIndex)?.let { currentOnLaunchApp(it) }
+                        } else {
+                            val isInward = when (currentHandedness) {
+                                com.calibre.launcher.data.prefs.Handedness.RIGHT -> accumX < -64f
+                                com.calibre.launcher.data.prefs.Handedness.LEFT -> accumX > 64f
                             }
-                        } else if (list.isNotEmpty() && isOutward && abs(accumX) > abs(accumY) * 1.45f) {
-                            val focused = list[physics.activeIndex(list.size)]
-                            if (focused is DialItem.Folder && state.expandedFolderId == focused.folder.id) {
-                                currentOnToggleFolder(focused.folder.id)
+                            val isOutward = when (currentHandedness) {
+                                com.calibre.launcher.data.prefs.Handedness.RIGHT -> accumX > 64f
+                                com.calibre.launcher.data.prefs.Handedness.LEFT -> accumX < -64f
+                            }
+                            if (list.isNotEmpty() && isInward && abs(accumX) > abs(accumY) * 1.45f) {
+                                when (val focused = list[physics.activeIndex(list.size)]) {
+                                    is DialItem.SoloApp -> currentOnLaunchApp(focused.app)
+                                    is DialItem.Folder -> currentOnToggleFolder(focused.folder.id)
+                                }
+                            } else if (list.isNotEmpty() && isOutward && abs(accumX) > abs(accumY) * 1.45f) {
+                                val focused = list[physics.activeIndex(list.size)]
+                                if (focused is DialItem.Folder && state.expandedFolderId == focused.folder.id) {
+                                    currentOnToggleFolder(focused.folder.id)
+                                } else {
+                                    physics.onFling(velocityTracker.calculateVelocity().y)
+                                }
                             } else {
                                 physics.onFling(velocityTracker.calculateVelocity().y)
                             }
-                        } else {
-                            physics.onFling(velocityTracker.calculateVelocity().y)
                         }
+                        slideInwardActive = false
                         isDragging = false
                     },
-                    onDragCancel = { isDragging = false },
+                    onDragCancel = {
+                        slideInwardActive = false
+                        isDragging = false
+                    },
                     onDrag = { change, dragAmount ->
                         change.consume()
                         velocityTracker.addPosition(change.uptimeMillis, change.position)
@@ -182,10 +197,32 @@ fun RotaryRolodexRenderer(
                         accumY += dragAmount.y
                         val list = currentItems
                         if (list.isEmpty()) return@detectDragGestures
+                        val curItem = list[physics.activeIndex(list.size)]
 
-                        val crossed = physics.onDragDelta(dragAmount.y, list.size)
-                        renderOffset = physics.offsetSlots
-                        if (crossed != null) currentOnActiveChanged(crossed)
+                        if (!slideInwardActive &&
+                            curItem is DialItem.Folder &&
+                            GestureArbitrator.isInwardSlide(currentHandedness, accumX)
+                        ) {
+                            slideInwardActive = true
+                            slideDragY = 0f
+                            slideMemberIndex = 0
+                        } else if (slideInwardActive &&
+                            !GestureArbitrator.isInwardSlide(currentHandedness, accumX)
+                        ) {
+                            slideInwardActive = false
+                        }
+
+                        if (slideInwardActive && curItem is DialItem.Folder) {
+                            slideDragY += dragAmount.y
+                            slideMemberIndex = GestureArbitrator.resolveSlideMemberIndex(
+                                deltaYPx = slideDragY,
+                                memberCount = curItem.members.size
+                            )
+                        } else {
+                            val crossed = physics.onDragDelta(dragAmount.y, list.size)
+                            renderOffset = physics.offsetSlots
+                            if (crossed != null) currentOnActiveChanged(crossed)
+                        }
                     }
                 )
             }
@@ -222,7 +259,8 @@ fun RotaryRolodexRenderer(
                 slotCase = if (absDelta < 0.5f) state.prefs.activeDialSlot.textCase else state.prefs.restingDialSlot.textCase,
                 overrideCase = item.overrideCase
             )
-            val isExpanded = item is DialItem.Folder && state.expandedFolderId == item.folder.id
+            val isExpanded = item is DialItem.Folder &&
+                (state.expandedFolderId == item.folder.id || (slideInwardActive && absDelta < 0.5f))
 
             Column(
                 modifier = Modifier

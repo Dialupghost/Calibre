@@ -244,7 +244,7 @@ fun PrecisionBezelRenderer(
                 )
             }
     ) {
-        // Curved bezel ticks along the thumb edge
+        // Curved bezel ticks + scroll-reactive focal sweep along the thumb edge
         if (chrome != ChromeDensity.AIR) {
             Canvas(modifier = Modifier.fillMaxSize()) {
                 val edgeX = if (isRight) size.width - 10.dp.toPx() else 10.dp.toPx()
@@ -252,19 +252,30 @@ fun PrecisionBezelRenderer(
                 val steps = if (chrome == ChromeDensity.INSTRUMENT) 28 else 14
                 val topY = size.height * 0.12f
                 val botY = size.height * 0.88f
+                val phaseShift = (renderOffset % 1f) * ((botY - topY) / steps)
                 for (i in 0..steps) {
                     val frac = i / steps.toFloat()
-                    val y = topY + (botY - topY) * frac
+                    val y = (topY + (botY - topY) * frac + phaseShift).coerceIn(topY, botY)
                     val distCenter = abs(frac - 0.5f) * 2f
                     val tickColor = lerp(palette.accent, palette.resting.copy(alpha = 0.25f), distCenter.coerceIn(0f, 1f))
-                    val len = tickLen * (1.25f - 0.55f * distCenter)
+                    val dragBoost = if (isDragging) 1.32f else 1f
+                    val len = tickLen * (1.25f - 0.55f * distCenter) * dragBoost
                     drawLine(
                         color = tickColor,
                         start = Offset(edgeX, y),
                         end = Offset(if (isRight) edgeX - len else edgeX + len, y),
-                        strokeWidth = if (distCenter < 0.08f) 2.2.dp.toPx() else 1.dp.toPx()
+                        strokeWidth = if (distCenter < 0.08f) 2.4.dp.toPx() else 1.dp.toPx()
                     )
                 }
+                // Active focal needle at center
+                val centerY = size.height * 0.5f
+                val needleLen = if (isDragging) 22.dp.toPx() else 16.dp.toPx()
+                drawLine(
+                    color = palette.accent,
+                    start = Offset(edgeX, centerY),
+                    end = Offset(if (isRight) edgeX - needleLen else edgeX + needleLen, centerY),
+                    strokeWidth = 2.5.dp.toPx()
+                )
             }
         }
 

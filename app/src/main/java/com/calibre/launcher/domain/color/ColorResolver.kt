@@ -218,11 +218,16 @@ object ColorResolver {
                 accent = hslToHex(r(340f, 370f), r(85f, 100f), r(45f, 52f))
             }
         }
-        val accent2 = hslToHex(hue + r(90f, 270f), r(80f, 100f), r(58f, 66f))
+        val accent2 = if (effectiveMood == "monochrome") {
+            hslToHex(0f, 0f, r(42f, 78f))
+        } else {
+            hslToHex(hue + r(90f, 270f), r(80f, 100f), r(58f, 66f))
+        }
 
         var guard = 0
         while (contrastRatio(bg, active) < MIN_ACTIVE_CONTRAST && guard++ < 4) {
-            active = if (relativeLuminance(bg) < 0.4) hslToHex(hue, 10f, 97f) else hslToHex(hue, 10f, 6f)
+            val sat = if (effectiveMood == "monochrome") 0f else 10f
+            active = if (relativeLuminance(bg) < 0.4) hslToHex(hue, sat, 97f) else hslToHex(hue, sat, 6f)
         }
 
         return GeneratedThemeDraft(
