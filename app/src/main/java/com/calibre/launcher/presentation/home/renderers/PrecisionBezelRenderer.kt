@@ -52,6 +52,7 @@ import com.calibre.launcher.data.prefs.Handedness
 import com.calibre.launcher.domain.color.ColorResolver
 import com.calibre.launcher.domain.rotary.RotaryPhysicsEngine
 import com.calibre.launcher.domain.typography.TypographyResolver
+import com.calibre.launcher.domain.gesture.GestureArbitrator
 import com.calibre.launcher.presentation.DialItem
 import com.calibre.launcher.presentation.MainUiState
 import kotlin.math.abs
@@ -87,6 +88,8 @@ fun PrecisionBezelRenderer(
     val physics = remember(detentPx) { RotaryPhysicsEngine(detentSpacingPx = detentPx) }
     var renderOffset by remember { mutableFloatStateOf(state.activeDialIndex.toFloat()) }
     var isDragging by remember { mutableStateOf(false) }
+    var slideInwardActive by remember { mutableStateOf(false) }
+    var slideMemberIndex by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(items.size) {
         if (items.isNotEmpty()) {
@@ -159,36 +162,48 @@ fun PrecisionBezelRenderer(
                 val velocityTracker = VelocityTracker()
                 var accumX = 0f
                 var accumY = 0f
+                var slideDragY = 0f
                 detectDragGestures(
                     onDragStart = {
                         velocityTracker.resetTracking()
                         accumX = 0f
                         accumY = 0f
+                        slideDragY = 0f
+                        slideInwardActive = false
                         isDragging = true
                     },
                     onDragEnd = {
                         val list = currentItems
-                        val isInward = when (currentHandedness) {
-                            Handedness.RIGHT -> accumX < -64f
-                            Handedness.LEFT -> accumX > 64f
-                        }
-                        val isOutward = when (currentHandedness) {
-                            Handedness.RIGHT -> accumX > 64f
-                            Handedness.LEFT -> accumX < -64f
-                        }
-                        if (list.isNotEmpty() && isInward && abs(accumX) > abs(accumY) * 1.45f) {
-                            when (val focused = list[physics.activeIndex(list.size)]) {
-                                is DialItem.SoloApp -> currentOnLaunchApp(focused.app)
-                                is DialItem.Folder -> currentOnToggleFolder(focused.folder.id)
-                            }
-                        } else if (isOutward && abs(accumX) > abs(accumY) * 1.45f && currentExpandedFolderId != null) {
-                            currentOnCollapseFolder()
+                        val curItem = if (list.isNotEmpty()) list[physics.activeIndex(list.size)] else null
+                        if (slideInwardActive && curItem is DialItem.Folder) {
+                            curItem.members.getOrNull(slideMemberIndex)?.let { currentOnLaunchApp(it) }
                         } else {
-                            physics.onFling(velocityTracker.calculateVelocity().y)
+                            val isInward = when (currentHandedness) {
+                                Handedness.RIGHT -> accumX < -64f
+                                Handedness.LEFT -> accumX > 64f
+                            }
+                            val isOutward = when (currentHandedness) {
+                                Handedness.RIGHT -> accumX > 64f
+                                Handedness.LEFT -> accumX < -64f
+                            }
+                            if (list.isNotEmpty() && isInward && abs(accumX) > abs(accumY) * 1.45f) {
+                                when (val focused = list[physics.activeIndex(list.size)]) {
+                                    is DialItem.SoloApp -> currentOnLaunchApp(focused.app)
+                                    is DialItem.Folder -> currentOnToggleFolder(focused.folder.id)
+                                }
+                            } else if (isOutward && abs(accumX) > abs(accumY) * 1.45f && currentExpandedFolderId != null) {
+                                currentOnCollapseFolder()
+                            } else {
+                                physics.onFling(velocityTracker.calculateVelocity().y)
+                            }
                         }
+                        slideInwardActive = false
                         isDragging = false
                     },
-                    onDragCancel = { isDragging = false },
+                    onDragCancel = {
+                        slideInwardActive = false
+                        isDragging = false
+                    },
                     onDrag = { change, dragAmount ->
                         change.consume()
                         velocityTracker.addPosition(change.uptimeMillis, change.position)
@@ -196,13 +211,35 @@ fun PrecisionBezelRenderer(
                         accumY += dragAmount.y
                         val list = currentItems
                         if (list.isEmpty()) return@detectDragGestures
+                        val curItem = list[physics.activeIndex(list.size)]
 
-                        if (currentExpandedFolderId != null && abs(accumY) > 24f) {
-                            currentOnCollapseFolder()
+                        if (!slideInwardActive &&
+                            curItem is DialItem.Folder &&
+                            GestureArbitrator.isInwardSlide(currentHandedness, accumX)
+                        ) {
+                            slideInwardActive = true
+                            slideDragY = 0f
+                            slideMemberIndex = 0
+                        } else if (slideInwardActive &&
+                            !GestureArbitrator.isInwardSlide(currentHandedness, accumX)
+                        ) {
+                            slideInwardActive = false
                         }
-                        val crossed = physics.onDragDelta(dragAmount.y, list.size)
-                        renderOffset = physics.offsetSlots
-                        if (crossed != null) currentOnActiveChanged(crossed)
+
+                        if (slideInwardActive && curItem is DialItem.Folder) {
+                            slideDragY += dragAmount.y
+                            slideMemberIndex = GestureArbitrator.resolveSlideMemberIndex(
+                                deltaYPx = slideDragY,
+                                memberCount = curItem.members.size
+                            )
+                        } else {
+                            if (currentExpandedFolderId != null && abs(accumY) > 24f) {
+                                currentOnCollapseFolder()
+                            }
+                            val crossed = physics.onDragDelta(dragAmount.y, list.size)
+                            renderOffset = physics.offsetSlots
+                            if (crossed != null) currentOnActiveChanged(crossed)
+                        }
                     }
                 )
             }
@@ -374,16 +411,20 @@ fun PrecisionBezelRenderer(
             }
         }
 
-        // Inline Expanded Folder Drawer Overlay
+        // Inline Expanded Folder Drawer Overlay (also shown during 1-stroke inward slide)
+        val activeSlideFolder = if (slideInwardActive && items.isNotEmpty()) {
+            items[physics.activeIndex(items.size)] as? DialItem.Folder
+        } else null
+        val drawerFolder = expandedFolder ?: activeSlideFolder
         AnimatedVisibility(
-            visible = expandedFolder != null,
+            visible = drawerFolder != null,
             enter = expandVertically() + fadeIn(),
             exit = shrinkVertically() + fadeOut(),
             modifier = Modifier
                 .align(Alignment.Center)
                 .padding(top = 86.dp, start = 28.dp, end = 28.dp)
         ) {
-            if (expandedFolder != null) {
+            if (drawerFolder != null) {
                 val folderSlotStyle = TypographyResolver.resolveStyle(
                     slot = state.prefs.folderRowSlot,
                     fontManager = fontManager,
@@ -396,16 +437,17 @@ fun PrecisionBezelRenderer(
                         .padding(vertical = 10.dp, horizontal = 12.dp),
                     horizontalAlignment = if (isRight) Alignment.End else Alignment.Start
                 ) {
-                    if (expandedFolder.members.isEmpty()) {
+                    if (drawerFolder.members.isEmpty()) {
                         Text("EMPTY FOLDER — OPEN ORGANIZER", color = palette.resting, fontSize = 11.sp)
                     } else {
-                        expandedFolder.members.forEachIndexed { idx, member ->
+                        drawerFolder.members.forEachIndexed { idx, member ->
+                            val highlighted = slideInwardActive && idx == slideMemberIndex
                             val memberLabel = TypographyResolver.formatText(
                                 raw = if (member.isWorkProfile) "${member.displayName} [W]" else member.displayName,
                                 slotCase = state.prefs.folderRowSlot.textCase,
                                 overrideCase = member.overrideCase
                             )
-                            val branch = if (idx == expandedFolder.members.lastIndex) "└─" else "├─"
+                            val branch = if (idx == drawerFolder.members.lastIndex) "└─" else "├─"
                             val num = (idx + 1).toString().padStart(2, '0')
                             Row(
                                 modifier = Modifier
@@ -418,8 +460,16 @@ fun PrecisionBezelRenderer(
                                 horizontalArrangement = if (isRight) Arrangement.End else Arrangement.Start,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text("$branch $num  ", color = palette.accent, fontSize = 11.sp)
-                                Text(memberLabel, style = folderSlotStyle, color = palette.active)
+                                Text(
+                                    text = if (highlighted) "▶ $num  " else "$branch $num  ",
+                                    color = palette.accent,
+                                    fontSize = 11.sp
+                                )
+                                Text(
+                                    text = memberLabel,
+                                    style = folderSlotStyle,
+                                    color = if (highlighted) palette.accent else palette.active
+                                )
                                 val memberUnread = state.unreadCounts[member.packageName] ?: 0
                                 if (memberUnread > 0) {
                                     Spacer(Modifier.width(6.dp))
