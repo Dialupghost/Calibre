@@ -81,6 +81,16 @@ fun RotaryRolodexRenderer(
         animationSpec = androidx.compose.animation.core.tween(durationMillis = 180),
         label = "rolodexDragEnergy"
     )
+    val infiniteTransition = androidx.compose.animation.core.rememberInfiniteTransition(label = "rolodexIdle")
+    val idleBreath by infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+            animation = androidx.compose.animation.core.tween(durationMillis = 3600),
+            repeatMode = androidx.compose.animation.core.RepeatMode.Reverse
+        ),
+        label = "rolodexIdleBreath"
+    )
     var slideInwardActive by remember { mutableStateOf(false) }
     var slideMemberIndex by remember { mutableStateOf(0) }
 
@@ -253,7 +263,7 @@ fun RotaryRolodexRenderer(
                     end = androidx.compose.ui.geometry.Offset(size.width, botY),
                     strokeWidth = 1.dp.toPx()
                 )
-                val phase = (renderOffset % 1f) * ((botY - topY) / steps)
+                val phase = (renderOffset % 1f) * ((botY - topY) / steps) + idleBreath * 2f
                 for (i in 0..steps) {
                     val y = (topY + (botY - topY) * (i / steps.toFloat()) + phase).coerceIn(topY, botY)
                     val dist = abs((i / steps.toFloat()) - 0.5f) * 2f

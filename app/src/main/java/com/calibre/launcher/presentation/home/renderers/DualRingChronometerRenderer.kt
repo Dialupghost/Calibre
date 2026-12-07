@@ -82,6 +82,16 @@ fun DualRingChronometerRenderer(
     val arcRadiusPx = with(density) { 240.dp.toPx() }
     val detentPx = with(density) { 74.dp.toPx() }
     val physics = remember(detentPx) { RotaryPhysicsEngine(detentSpacingPx = detentPx) }
+    val infiniteTransition = androidx.compose.animation.core.rememberInfiniteTransition(label = "chronoIdle")
+    val idleBreath by infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+            animation = androidx.compose.animation.core.tween(durationMillis = 3600),
+            repeatMode = androidx.compose.animation.core.RepeatMode.Reverse
+        ),
+        label = "chronoIdleBreath"
+    )
     var renderOffset by remember { mutableFloatStateOf(state.activeDialIndex.toFloat()) }
     var isTouched by remember { mutableStateOf(false) }
     var slideInwardActive by remember { mutableStateOf(false) }
@@ -225,7 +235,18 @@ fun DualRingChronometerRenderer(
                     center = Offset(centerX, centerY),
                     style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx())
                 )
-                val baseAngle = renderOffset * 0.35f
+                val baseAngle = renderOffset * 0.35f + idleBreath * 0.05f
+                if (chrome == ChromeDensity.INSTRUMENT) {
+                    for (s in 0 until 12) {
+                        val sa = baseAngle + (s / 12f) * (2f * Math.PI.toFloat())
+                        drawLine(
+                            color = palette.resting.copy(alpha = 0.14f),
+                            start = Offset(centerX, centerY),
+                            end = Offset(centerX + ringRadius * kotlin.math.cos(sa), centerY + ringRadius * kotlin.math.sin(sa)),
+                            strokeWidth = 0.75.dp.toPx()
+                        )
+                    }
+                }
                 for (t in 0 until 24) {
                     val a = baseAngle + (t / 24f) * (2f * Math.PI.toFloat())
                     val innerR = ringRadius * (if (t % 6 == 0) 0.88f else 0.94f)

@@ -93,6 +93,16 @@ fun PrecisionBezelRenderer(
         animationSpec = androidx.compose.animation.core.tween(durationMillis = 180),
         label = "bezelDragEnergy"
     )
+    val infiniteTransition = androidx.compose.animation.core.rememberInfiniteTransition(label = "bezelIdle")
+    val idleBreath by infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+            animation = androidx.compose.animation.core.tween(durationMillis = 3600),
+            repeatMode = androidx.compose.animation.core.RepeatMode.Reverse
+        ),
+        label = "bezelIdleBreath"
+    )
     var slideInwardActive by remember { mutableStateOf(false) }
     var slideMemberIndex by remember { mutableStateOf(0) }
 
@@ -281,13 +291,36 @@ fun PrecisionBezelRenderer(
                 }
                 // Active focal needle at center
                 val centerY = size.height * 0.5f
-                val needleLen = (16f + 8f * dragEnergy).dp.toPx()
+                val needleLen = (16f + 8f * dragEnergy + 2f * idleBreath).dp.toPx()
                 drawLine(
                     color = palette.accent,
                     start = Offset(edgeX, centerY),
                     end = Offset(if (isRight) edgeX - needleLen else edgeX + needleLen, centerY),
                     strokeWidth = (2.2f + 0.8f * dragEnergy).dp.toPx()
                 )
+                // Blueprint spindle / burst wheel in INSTRUMENT chrome
+                if (chrome == ChromeDensity.INSTRUMENT) {
+                    val pivotX = if (isRight) size.width + 60.dp.toPx() else -60.dp.toPx()
+                    val spokeCount = 16
+                    val baseAngle = renderOffset * 0.22f + idleBreath * 0.04f
+                    val outerR = size.width * 0.92f
+                    val innerR = 48.dp.toPx()
+                    for (s in 0 until spokeCount) {
+                        val a = baseAngle + (s / spokeCount.toFloat()) * (2f * Math.PI.toFloat())
+                        drawLine(
+                            color = palette.resting.copy(alpha = 0.14f + 0.08f * dragEnergy),
+                            start = Offset(pivotX + innerR * cos(a), centerY + innerR * sin(a)),
+                            end = Offset(pivotX + outerR * cos(a), centerY + outerR * sin(a)),
+                            strokeWidth = 0.75.dp.toPx()
+                        )
+                    }
+                    drawCircle(
+                        color = palette.accent.copy(alpha = 0.18f + 0.10f * idleBreath),
+                        radius = size.width * 0.65f,
+                        center = Offset(pivotX, centerY),
+                        style = androidx.compose.ui.graphics.drawscope.Stroke(width = 0.8.dp.toPx())
+                    )
+                }
             }
         }
 
