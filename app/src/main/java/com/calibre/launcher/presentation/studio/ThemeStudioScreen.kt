@@ -484,7 +484,7 @@ private fun ColorsAndWallpaperTab(state: MainUiState, onIntent: (MainIntent) -> 
                             Box(
                                 modifier = Modifier
                                     .size(18.dp)
-                                    .background(Color(ColorResolver.parseHex(hex)))
+                                    .background(ColorResolver.parseHex(hex))
                             )
                             Text(
                                 text = if (locked) "🔒 $label" else label,
