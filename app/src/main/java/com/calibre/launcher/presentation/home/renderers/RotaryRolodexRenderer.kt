@@ -1,5 +1,6 @@
 package com.calibre.launcher.presentation.home.renderers
 
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
