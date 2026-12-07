@@ -118,6 +118,7 @@ data class MainUiState(
     val actionSheetShortcuts: List<AppShortcutItem> = emptyList(),
     val randomDraft: GeneratedThemeDraft? = null,
     val randomMood: String = "any",
+    val lockedColorSlots: Set<String> = emptySet(),
     val statusMessage: String? = null
 )
 
@@ -182,6 +183,7 @@ sealed interface MainIntent {
 
     // Randomizer & Custom Themes
     data class SetRandomMood(val mood: String) : MainIntent
+    data class ToggleColorLock(val slotKey: String) : MainIntent
     data object RollRandomPalette : MainIntent
     data object RerollToskovatName : MainIntent
     data class SaveCustomTheme(

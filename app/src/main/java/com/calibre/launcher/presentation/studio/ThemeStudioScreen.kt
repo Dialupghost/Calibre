@@ -435,6 +435,7 @@ private fun ColorsAndWallpaperTab(state: MainUiState, onIntent: (MainIntent) -> 
         ChipRow(
             options = listOf(
                 "any" to "SURPRISE",
+                "eccentric" to "ECCENTRIC",
                 "pastel" to "PASTEL",
                 "monochrome" to "MONOCHROME",
                 "pop" to "LOUD POP",
@@ -460,7 +461,39 @@ private fun ColorsAndWallpaperTab(state: MainUiState, onIntent: (MainIntent) -> 
                     color = p.resting,
                     fontSize = 11.sp
                 )
-                SwatchStrip(listOf(draft.bgHex, draft.restingHex, draft.activeHex, draft.accentHex, draft.accent2Hex))
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf(
+                        Triple("bg", "BG", draft.bgHex),
+                        Triple("resting", "REST", draft.restingHex),
+                        Triple("active", "ACT", draft.activeHex),
+                        Triple("accent", "ACC", draft.accentHex),
+                        Triple("accent2", "ACC2", draft.accent2Hex)
+                    ).forEach { (key, label, hex) ->
+                        val locked = key in state.lockedColorSlots
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .border(
+                                    width = if (locked) 1.5.dp else 1.dp,
+                                    color = if (locked) p.accent else p.resting.copy(alpha = 0.4f)
+                                )
+                                .clickable { onIntent(MainIntent.ToggleColorLock(key)) }
+                                .padding(vertical = 4.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(18.dp)
+                                    .background(Color(ColorResolver.parseHex(hex)))
+                            )
+                            Text(
+                                text = if (locked) "🔒 $label" else label,
+                                color = if (locked) p.accent else p.resting,
+                                fontSize = 9.sp
+                            )
+                        }
+                    }
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     ActionPill("ROLL PALETTE", p.accent) { onIntent(MainIntent.RollRandomPalette) }
                     ActionPill("REROLL NAME", p.active) { onIntent(MainIntent.RerollToskovatName) }

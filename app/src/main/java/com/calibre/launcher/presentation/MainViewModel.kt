@@ -502,11 +502,31 @@ class MainViewModel(
 
             is MainIntent.SetRandomMood -> _uiState.update { it.copy(randomMood = intent.mood) }
 
+            is MainIntent.ToggleColorLock -> _uiState.update { state ->
+                val next = if (intent.slotKey in state.lockedColorSlots) {
+                    state.lockedColorSlots - intent.slotKey
+                } else {
+                    state.lockedColorSlots + intent.slotKey
+                }
+                state.copy(lockedColorSlots = next)
+            }
+
             MainIntent.RollRandomPalette -> _uiState.update { state ->
+                val current = state.randomDraft
+                val locked = buildMap {
+                    if (current != null) {
+                        if ("bg" in state.lockedColorSlots) put("bg", current.bgHex)
+                        if ("resting" in state.lockedColorSlots) put("resting", current.restingHex)
+                        if ("active" in state.lockedColorSlots) put("active", current.activeHex)
+                        if ("accent" in state.lockedColorSlots) put("accent", current.accentHex)
+                        if ("accent2" in state.lockedColorSlots) put("accent2", current.accent2Hex)
+                    }
+                }
                 state.copy(
                     randomDraft = ColorResolver.generateContrastCheckedPalette(
                         moodId = state.randomMood,
-                        generatedName = ToskovatNameGenerator.generate()
+                        generatedName = ToskovatNameGenerator.generate(),
+                        lockedColors = locked
                     )
                 )
             }

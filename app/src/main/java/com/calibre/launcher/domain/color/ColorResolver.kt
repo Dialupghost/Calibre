@@ -166,21 +166,32 @@ object ColorResolver {
     fun generateContrastCheckedPalette(
         moodId: String,
         generatedName: String,
+        lockedColors: Map<String, String> = emptyMap(),
         random: Random = Random.Default
     ): GeneratedThemeDraft {
         fun r(a: Float, b: Float) = a + random.nextFloat() * (b - a)
         val effectiveMood = if (moodId == "any") {
-            listOf("pop", "ladder", "neon", "pastel")[random.nextInt(4)]
+            listOf("pop", "ladder", "neon", "pastel", "eccentric")[random.nextInt(5)]
         } else {
             moodId
         }
         val hue = r(0f, 360f)
-        val bg: String
+        var bg: String
         val resting: String
         var active: String
         val accent: String
 
         when (effectiveMood) {
+            "eccentric" -> {
+                val dark = random.nextBoolean()
+                val h2 = (hue + r(110f, 250f)) % 360f
+                val h3 = (hue + r(45f, 135f)) % 360f
+                bg = if (dark) hslToHex(hue, r(30f, 75f), r(5f, 14f)) else hslToHex(hue, r(25f, 65f), r(88f, 96f))
+                active = if (dark) hslToHex(h2, r(65f, 100f), r(72f, 92f)) else hslToHex(h2, r(65f, 95f), r(12f, 24f))
+                resting = hslToHex(h3, r(35f, 75f), if (dark) r(42f, 58f) else r(45f, 62f))
+                accent = hslToHex((h2 + 90f) % 360f, r(80f, 100f), if (dark) r(56f, 70f) else r(38f, 52f))
+            }
+
             "monochrome" -> {
                 val dark = random.nextBoolean()
                 bg = if (dark) hslToHex(0f, 0f, r(2f, 10f)) else hslToHex(0f, 0f, r(92f, 99f))
@@ -218,27 +229,33 @@ object ColorResolver {
                 accent = hslToHex(r(340f, 370f), r(85f, 100f), r(45f, 52f))
             }
         }
-        val accent2 = if (effectiveMood == "monochrome") {
+        val finalBg = lockedColors["bg"] ?: bg
+        val finalResting = lockedColors["resting"] ?: resting
+        var finalActive = lockedColors["active"] ?: active
+        val finalAccent = lockedColors["accent"] ?: accent
+        val finalAccent2 = lockedColors["accent2"] ?: if (effectiveMood == "monochrome") {
             hslToHex(0f, 0f, r(42f, 78f))
         } else {
             hslToHex(hue + r(90f, 270f), r(80f, 100f), r(58f, 66f))
         }
 
-        var guard = 0
-        while (contrastRatio(bg, active) < MIN_ACTIVE_CONTRAST && guard++ < 4) {
-            val sat = if (effectiveMood == "monochrome") 0f else 10f
-            active = if (relativeLuminance(bg) < 0.4) hslToHex(hue, sat, 97f) else hslToHex(hue, sat, 6f)
+        if ("active" !in lockedColors) {
+            var guard = 0
+            while (contrastRatio(finalBg, finalActive) < MIN_ACTIVE_CONTRAST && guard++ < 4) {
+                val sat = if (effectiveMood == "monochrome") 0f else 10f
+                finalActive = if (relativeLuminance(finalBg) < 0.4) hslToHex(hue, sat, 97f) else hslToHex(hue, sat, 6f)
+            }
         }
 
         return GeneratedThemeDraft(
             name = generatedName,
             mood = effectiveMood,
-            bgHex = bg,
-            restingHex = resting,
-            activeHex = active,
-            accentHex = accent,
-            accent2Hex = accent2,
-            contrastRatio = contrastRatio(bg, active)
+            bgHex = finalBg,
+            restingHex = finalResting,
+            activeHex = finalActive,
+            accentHex = finalAccent,
+            accent2Hex = finalAccent2,
+            contrastRatio = contrastRatio(finalBg, finalActive)
         )
     }
 }
