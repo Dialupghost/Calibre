@@ -258,6 +258,13 @@ fun PrecisionBezelRenderer(
                 val topY = size.height * 0.12f
                 val botY = size.height * 0.88f
                 val phaseShift = (renderOffset % 1f) * ((botY - topY) / steps)
+                // Curved bezel track line
+                drawLine(
+                    color = palette.resting.copy(alpha = 0.22f),
+                    start = Offset(edgeX, topY),
+                    end = Offset(edgeX, botY),
+                    strokeWidth = 1.dp.toPx()
+                )
                 for (i in 0..steps) {
                     val frac = i / steps.toFloat()
                     val y = (topY + (botY - topY) * frac + phaseShift).coerceIn(topY, botY)

@@ -240,6 +240,19 @@ fun RotaryRolodexRenderer(
                 val steps = 16
                 val topY = size.height * 0.14f
                 val botY = size.height * 0.86f
+                // Drum-edge frame rails
+                drawLine(
+                    color = palette.resting.copy(alpha = 0.22f),
+                    start = androidx.compose.ui.geometry.Offset(0f, topY),
+                    end = androidx.compose.ui.geometry.Offset(0f, botY),
+                    strokeWidth = 1.dp.toPx()
+                )
+                drawLine(
+                    color = palette.resting.copy(alpha = 0.22f),
+                    start = androidx.compose.ui.geometry.Offset(size.width, topY),
+                    end = androidx.compose.ui.geometry.Offset(size.width, botY),
+                    strokeWidth = 1.dp.toPx()
+                )
                 val phase = (renderOffset % 1f) * ((botY - topY) / steps)
                 for (i in 0..steps) {
                     val y = (topY + (botY - topY) * (i / steps.toFloat()) + phase).coerceIn(topY, botY)

@@ -253,6 +253,12 @@ fun DualRingChronometerRenderer(
                     radius = if (isTouched) 4.dp.toPx() else 2.5.dp.toPx(),
                     center = Offset(centerX, centerY)
                 )
+                // Outer cardinal dot at 12 o'clock
+                drawCircle(
+                    color = palette.accent.copy(alpha = 0.65f),
+                    radius = 2.dp.toPx(),
+                    center = Offset(centerX, centerY - ringRadius)
+                )
             }
         }
 
