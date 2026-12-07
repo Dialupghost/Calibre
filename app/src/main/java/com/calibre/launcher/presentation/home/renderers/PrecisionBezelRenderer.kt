@@ -295,9 +295,9 @@ fun PrecisionBezelRenderer(
                     .background(
                         Brush.horizontalGradient(
                             colors = if (isRight) {
-                                listOf(Color.Transparent, palette.accent.copy(alpha = 0.10f))
+                                listOf(Color.Transparent, palette.accent.copy(alpha = 0.10f + 0.12f * dragEnergy))
                             } else {
-                                listOf(palette.accent.copy(alpha = 0.10f), Color.Transparent)
+                                listOf(palette.accent.copy(alpha = 0.10f + 0.12f * dragEnergy), Color.Transparent)
                             }
                         )
                     )

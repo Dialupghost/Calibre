@@ -76,6 +76,11 @@ fun RotaryRolodexRenderer(
     val physics = remember(detentPx) { RotaryPhysicsEngine(detentSpacingPx = detentPx) }
     var renderOffset by remember { mutableFloatStateOf(state.activeDialIndex.toFloat()) }
     var isDragging by remember { mutableStateOf(false) }
+    val dragEnergy by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = if (isDragging) 1f else 0f,
+        animationSpec = androidx.compose.animation.core.tween(durationMillis = 180),
+        label = "rolodexDragEnergy"
+    )
     var slideInwardActive by remember { mutableStateOf(false) }
     var slideMemberIndex by remember { mutableStateOf(0) }
 
@@ -239,7 +244,7 @@ fun RotaryRolodexRenderer(
                 for (i in 0..steps) {
                     val y = (topY + (botY - topY) * (i / steps.toFloat()) + phase).coerceIn(topY, botY)
                     val dist = abs((i / steps.toFloat()) - 0.5f) * 2f
-                    val len = (4f + 5f * (1f - dist)) * (if (isDragging) 1.35f else 1f)
+                    val len = (4f + 5f * (1f - dist)) * (1f + 0.45f * dragEnergy)
                     val color = lerp(palette.accent, palette.resting.copy(alpha = 0.2f), dist.coerceIn(0f, 1f))
                     drawLine(
                         color = color,
