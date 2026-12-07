@@ -194,10 +194,10 @@ object ColorResolver {
 
             "monochrome" -> {
                 val dark = random.nextBoolean()
-                bg = if (dark) hslToHex(0f, 0f, r(2f, 10f)) else hslToHex(0f, 0f, r(92f, 99f))
+                bg = if (dark) hslToHex(0f, 0f, r(6f, 28f)) else hslToHex(0f, 0f, r(72f, 96f))
                 active = if (dark) hslToHex(0f, 0f, r(90f, 99f)) else hslToHex(0f, 0f, r(4f, 14f))
-                resting = hslToHex(0f, 0f, if (dark) r(36f, 52f) else r(48f, 64f))
-                accent = hslToHex(0f, 0f, if (dark) r(72f, 86f) else r(20f, 34f))
+                resting = hslToHex(0f, 0f, if (dark) r(42f, 58f) else r(42f, 58f))
+                accent = hslToHex(0f, 0f, if (dark) r(74f, 88f) else r(18f, 32f))
             }
 
             "ladder" -> {

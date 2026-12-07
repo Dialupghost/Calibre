@@ -259,8 +259,16 @@ fun DualRingChronometerRenderer(
                         strokeWidth = if (t % 6 == 0) 1.6.dp.toPx() else 0.9.dp.toPx()
                     )
                 }
-                val baseTargetAngle = if (isRight) 0f else Math.PI.toFloat()
-                val fracOffset = renderOffset - renderOffset.roundToInt()
+                val baseTargetAngle = if (slideInwardActive) {
+                    if (isRight) Math.PI.toFloat() else 0f
+                } else {
+                    if (isRight) 0f else Math.PI.toFloat()
+                }
+                val fracOffset = if (slideInwardActive) {
+                    (slideMemberIndex - 1.5f) * 0.25f
+                } else {
+                    renderOffset - renderOffset.roundToInt()
+                }
                 val handAngle = baseTargetAngle + fracOffset * 0.55f
                 val handLen = ringRadius * (if (isTouched) 0.92f else 0.78f)
                 drawLine(
