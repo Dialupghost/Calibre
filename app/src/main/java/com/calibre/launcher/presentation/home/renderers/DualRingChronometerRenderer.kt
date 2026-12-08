@@ -308,7 +308,8 @@ fun DualRingChronometerRenderer(
                 } else {
                     (renderOffset - renderOffset.roundToInt()) * 0.85f
                 }
-                val handAngle = baseTargetAngle + fracOffset
+                val dirSign = if ((slideInwardActive && isRight) || (!slideInwardActive && !isRight)) -1f else 1f
+                val handAngle = baseTargetAngle + dirSign * fracOffset
                 val handLen = ringRadius * (if (isTouched) 0.92f else 0.78f)
                 drawLine(
                     color = palette.accent.copy(alpha = if (isTouched) 0.85f else 0.40f),
