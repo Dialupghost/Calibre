@@ -214,7 +214,14 @@ private fun LayoutAndChromeTab(
 
         SectionLabel("HEADER STYLE", p.resting)
         ChipRow(
-            options = HeaderStyle.entries.map { it to it.name },
+            options = listOf(
+                HeaderStyle.TELEMETRY to "TELEMETRY",
+                HeaderStyle.MINIMAL to "MINIMAL",
+                HeaderStyle.EDITORIAL to "EDITORIAL",
+                HeaderStyle.CENTERED to "CENTERED",
+                HeaderStyle.RIGHT_ALIGNED to "RIGHT",
+                HeaderStyle.COMPACT_PILL to "PILL"
+            ),
             selected = state.prefs.headerStyle,
             accent = p.accent,
             resting = p.resting,

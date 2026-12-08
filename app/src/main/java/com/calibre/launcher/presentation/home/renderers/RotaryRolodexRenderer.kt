@@ -401,9 +401,22 @@ fun RotaryRolodexRenderer(
                             )
                             Spacer(Modifier.width(10.dp))
                         }
+                        val slotSizeSp = androidx.compose.ui.util.lerp(
+                            state.prefs.restingDialSlot.sizeSp,
+                            state.prefs.activeDialSlot.sizeSp,
+                            focusCurve
+                        )
+                        val slotTrackingEm = androidx.compose.ui.util.lerp(
+                            state.prefs.restingDialSlot.letterSpacingEm,
+                            state.prefs.activeDialSlot.letterSpacingEm,
+                            focusCurve
+                        )
                         Text(
                             text = label,
-                            style = baseStyle,
+                            style = baseStyle.copy(
+                                fontSize = slotSizeSp.sp,
+                                letterSpacing = slotTrackingEm.em
+                            ),
                             color = color,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis

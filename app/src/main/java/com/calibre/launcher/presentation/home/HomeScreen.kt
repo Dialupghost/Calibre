@@ -167,6 +167,66 @@ fun HomeScreen(
                     }
                 }
 
+                HeaderStyle.CENTERED -> {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            text = timeText,
+                            style = headerStyle.copy(fontSize = 28.sp),
+                            color = palette.active
+                        )
+                        Spacer(Modifier.height(2.dp))
+                        Text(
+                            text = if (state.prefs.showBattery) "$dateText · BAT $batteryPct% · CAL·${state.dialItems.size.toString().padStart(2, '0')}" else "$dateText · CAL·${state.dialItems.size.toString().padStart(2, '0')}",
+                            style = headerStyle,
+                            color = palette.resting,
+                            modifier = Modifier.clickable { onIntent(MainIntent.OpenSurface(AppSurface.THEME_STUDIO)) }
+                        )
+                    }
+                }
+
+                HeaderStyle.RIGHT_ALIGNED -> {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalAlignment = Alignment.End
+                    ) {
+                        Text(text = timeText, style = headerStyle.copy(fontSize = 22.sp), color = palette.active)
+                        Spacer(Modifier.height(2.dp))
+                        Text(
+                            text = if (state.prefs.showBattery) "$dateText · $batteryPct% · CAL·${state.dialItems.size.toString().padStart(2, '0')}" else "$dateText · CAL·${state.dialItems.size.toString().padStart(2, '0')}",
+                            style = headerStyle,
+                            color = palette.accent,
+                            modifier = Modifier.clickable { onIntent(MainIntent.OpenSurface(AppSurface.THEME_STUDIO)) }
+                        )
+                    }
+                }
+
+                HeaderStyle.COMPACT_PILL -> {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .border(1.dp, palette.resting.copy(alpha = 0.45f))
+                            .padding(horizontal = 12.dp, vertical = 6.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(text = timeText, style = headerStyle, color = palette.active)
+                        Text(
+                            text = if (state.prefs.showBattery) "$dateText · $batteryPct%" else dateText,
+                            style = headerStyle,
+                            color = palette.resting
+                        )
+                        Text(
+                            text = "CAL·${state.dialItems.size.toString().padStart(2, '0')}",
+                            style = headerStyle,
+                            color = palette.accent,
+                            modifier = Modifier.clickable { onIntent(MainIntent.OpenSurface(AppSurface.THEME_STUDIO)) }
+                        )
+                    }
+                }
+
                 HeaderStyle.TELEMETRY -> {
                     Row(
                         modifier = Modifier.fillMaxWidth(),

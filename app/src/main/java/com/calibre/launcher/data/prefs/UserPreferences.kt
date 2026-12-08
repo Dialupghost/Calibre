@@ -48,7 +48,10 @@ enum class ClockFormat {
 enum class HeaderStyle {
     TELEMETRY,
     MINIMAL,
-    EDITORIAL
+    EDITORIAL,
+    CENTERED,
+    RIGHT_ALIGNED,
+    COMPACT_PILL
 }
 
 enum class TextCaseMode {
