@@ -92,6 +92,19 @@ fun RotaryRolodexRenderer(
         ),
         label = "rolodexIdleBreath"
     )
+    val idleRevolve by infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+            animation = androidx.compose.animation.core.tween(
+                durationMillis = 18000,
+                easing = androidx.compose.animation.core.LinearEasing
+            ),
+            repeatMode = androidx.compose.animation.core.RepeatMode.Restart
+        ),
+        label = "rolodexIdleRevolve"
+    )
+    val effectiveOffset = renderOffset + (1f - dragEnergy) * (sin(idleRevolve * 2f * Math.PI.toFloat()) * 0.14f)
     var slideInwardActive by remember { mutableStateOf(false) }
     var slideMemberIndex by remember { mutableStateOf(0) }
 
@@ -291,11 +304,11 @@ fun RotaryRolodexRenderer(
             val rawSlot = anchorInt + slotOffset
             val idx = physics.wrapIndex(rawSlot, items.size)
             val item = items[idx]
-            val delta = rawSlot - renderOffset
+            val delta = rawSlot - effectiveOffset
             val absDelta = abs(delta)
             if (absDelta > 3.5f) continue
 
-            val focusCurve = exp(-(delta * delta) * 1.15f)
+            val focusCurve = exp(-(delta * delta) * 1.15f) * dragEnergy
             val theta = (delta * 0.34f).coerceIn(-1.25f, 1.25f)
             val translateY = drumRadiusPx * sin(theta)
             val tiltDeg = (delta * -22f).coerceIn(-68f, 68f)

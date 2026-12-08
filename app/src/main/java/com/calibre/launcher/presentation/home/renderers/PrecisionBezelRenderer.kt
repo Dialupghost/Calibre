@@ -104,6 +104,19 @@ fun PrecisionBezelRenderer(
         ),
         label = "bezelIdleBreath"
     )
+    val idleRevolve by infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+            animation = androidx.compose.animation.core.tween(
+                durationMillis = 18000,
+                easing = androidx.compose.animation.core.LinearEasing
+            ),
+            repeatMode = androidx.compose.animation.core.RepeatMode.Restart
+        ),
+        label = "bezelIdleRevolve"
+    )
+    val effectiveOffset = renderOffset + (1f - dragEnergy) * (sin(idleRevolve * 2f * Math.PI.toFloat()) * 0.14f)
     var slideInwardActive by remember { mutableStateOf(false) }
     var slideMemberIndex by remember { mutableStateOf(0) }
 

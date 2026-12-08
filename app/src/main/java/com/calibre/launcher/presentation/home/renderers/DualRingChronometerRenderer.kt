@@ -92,6 +92,22 @@ fun DualRingChronometerRenderer(
             repeatMode = androidx.compose.animation.core.RepeatMode.Reverse
         ),
         label = "chronoIdleBreath"
+    val idleRevolve by infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+            animation = androidx.compose.animation.core.tween(
+                durationMillis = 18000,
+                easing = androidx.compose.animation.core.LinearEasing
+            ),
+            repeatMode = androidx.compose.animation.core.RepeatMode.Restart
+        ),
+        label = "chronoIdleRevolve"
+    )
+    val touchEnergy by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = if (isTouched || state.expandedFolderId != null) 1f else 0f,
+        animationSpec = androidx.compose.animation.core.tween(durationMillis = 220),
+        label = "chronoTouchEnergy"
     )
     var renderOffset by remember { mutableFloatStateOf(state.activeDialIndex.toFloat()) }
     var isTouched by remember { mutableStateOf(false) }
@@ -246,7 +262,7 @@ fun DualRingChronometerRenderer(
                     center = Offset(centerX, centerY),
                     style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx())
                 )
-                val baseAngle = renderOffset * 0.35f + idleBreath * 0.05f
+                val baseAngle = renderOffset * 0.35f + (1f - touchEnergy) * (idleRevolve * 2f * Math.PI.toFloat())
                 if (chrome == ChromeDensity.INSTRUMENT) {
                     for (s in 0 until 12) {
                         val sa = baseAngle + (s / 12f) * (2f * Math.PI.toFloat())
