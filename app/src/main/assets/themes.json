@@ -10,7 +10,7 @@
   "collections": [
     {
       "code": "A",
-      "title": "A · Red Ink & Ruin",
+      "title": "A \u00b7 Red Ink & Ruin",
       "themes": [
         {
           "id": "red_gospel",
@@ -60,7 +60,7 @@
     },
     {
       "code": "B",
-      "title": "B · The Midnight Screen",
+      "title": "B \u00b7 The Midnight Screen",
       "themes": [
         {
           "id": "the_last_screening",
@@ -121,7 +121,7 @@
     },
     {
       "code": "C",
-      "title": "C · Monochrome Studies",
+      "title": "C \u00b7 Monochrome Studies",
       "themes": [
         {
           "id": "blackout_psalm",
@@ -182,7 +182,7 @@
     },
     {
       "code": "D",
-      "title": "D · Neon After Dark",
+      "title": "D \u00b7 Neon After Dark",
       "themes": [
         {
           "id": "static_in_the_veins",
@@ -232,7 +232,7 @@
     },
     {
       "code": "E",
-      "title": "E · Pastels with Teeth",
+      "title": "E \u00b7 Pastels with Teeth",
       "themes": [
         {
           "id": "bitten_frosting",
@@ -282,7 +282,7 @@
     },
     {
       "code": "F",
-      "title": "F · Borrowed Light",
+      "title": "F \u00b7 Borrowed Light",
       "themes": [
         {
           "id": "borrowed_light",
@@ -295,17 +295,68 @@
           "accent2": null,
           "showcaseMode": "Dynamic Adaptive",
           "isDynamic": true
+        },
+        {
+          "id": "cobalt_vellum",
+          "name": "Cobalt Vellum",
+          "bg": "#F3EFE6",
+          "resting": "#9A9488",
+          "active": "#161B26",
+          "accent": "#1B4DDB",
+          "accent2": "#D94E28"
+        },
+        {
+          "id": "ferrous_ash",
+          "name": "Ferrous Ash",
+          "bg": "#18191B",
+          "resting": "#62656C",
+          "active": "#EAECEF",
+          "accent": "#D4883A",
+          "accent2": "#7A9E9F"
+        },
+        {
+          "id": "faded_vermilion",
+          "name": "Faded Vermilion",
+          "bg": "#141112",
+          "resting": "#6A5D5E",
+          "active": "#F6ECEA",
+          "accent": "#E34A33",
+          "accent2": "#E0B354"
+        },
+        {
+          "id": "fjord_slate",
+          "name": "Fjord Slate",
+          "bg": "#0F171E",
+          "resting": "#536471",
+          "active": "#E6EEF4",
+          "accent": "#47B5FF",
+          "accent2": "#A3E4CB"
         }
       ]
     }
   ],
   "randomGenerator": {
     "moods": [
-      { "id": "pop", "label": "Loud pop (attitude accents)" },
-      { "id": "ladder", "label": "Muted grey ladder" },
-      { "id": "neon", "label": "Neon pair on dark" },
-      { "id": "pastel", "label": "Pastel" },
-      { "id": "any", "label": "Surprise me" }
+      {
+        "id": "pop",
+        "label": "Loud pop (attitude accents)"
+      },
+      {
+        "id": "ladder",
+        "label": "Muted grey ladder"
+      },
+      {
+        "id": "neon",
+        "label": "Neon pair on dark"
+      },
+      {
+        "id": "pastel",
+        "label": "Pastel"
+      },
+      {
+        "id": "any",
+        "label": "Surprise me"
+      }
     ],
     "toskovatNameGenerator": {
       "templates": [
@@ -321,15 +372,144 @@
         "Forgive Me in {sub}"
       ],
       "wordBanks": {
-        "noun": ["Static", "Ashes", "Incense", "Mercy", "Lipstick", "Frost", "Salt", "Velvet", "Gasoline", "Milk", "Teeth", "Glass", "Smoke", "Ink", "Wax", "Fever", "Chalk", "Rust", "Honey", "Prayer", "Vesper", "Signal"],
-        "place": ["Margins", "Hallway", "Altar", "Orchard", "Basement", "Vending Glow", "Darkroom", "Backseat", "Porch Light", "Gutter", "Chapel", "Waiting Room", "Payphone", "Vestibule", "Corridor"],
-        "hour": ["2:14 A.M.", "3 A.M.", "4 A.M.", "Last Call", "Low Tide", "First Bell", "Curfew", "Dusk", "Closing Time"],
-        "adj": ["Pale", "Bruised", "Hollow", "Bitter", "Polite", "Unmailed", "Forgiven", "Cold", "Borrowed", "Sodium", "Quiet", "Silver", "Wet", "Electric", "Broken", "Faded", "Sacred", "Rotten", "Bleached"],
-        "sub": ["Sugar", "Rust", "Cinder", "Moss", "Blush", "Blood", "Tallow", "Chlorine", "Mint", "Chrome", "Soot", "Plum", "Lace"],
-        "surf": ["Porcelain", "Newsprint", "Asphalt", "Tin", "Linen", "Velvet", "Tile", "Formica", "Stone", "Glass"],
-        "pl": ["Unburied", "Sleepless", "Uninvited", "Forgotten", "Unforgiven", "Latecomers", "Strangers", "Witnesses"],
-        "obj": ["Confession", "Alibi", "Psalm", "Frequency", "Reliquary", "Afterimage", "Gospel", "Lullaby", "Requiem", "Eulogy", "Screening", "Receipt", "Souvenir", "Hymn", "Obituary", "Sermon", "Telegram"],
-        "city": ["Wrong City", "Dead Channel", "Empty Station", "Borrowed Coat", "Silent Room", "Open Window", "Half Light"]
+        "noun": [
+          "Static",
+          "Ashes",
+          "Incense",
+          "Mercy",
+          "Lipstick",
+          "Frost",
+          "Salt",
+          "Velvet",
+          "Gasoline",
+          "Milk",
+          "Teeth",
+          "Glass",
+          "Smoke",
+          "Ink",
+          "Wax",
+          "Fever",
+          "Chalk",
+          "Rust",
+          "Honey",
+          "Prayer",
+          "Vesper",
+          "Signal"
+        ],
+        "place": [
+          "Margins",
+          "Hallway",
+          "Altar",
+          "Orchard",
+          "Basement",
+          "Vending Glow",
+          "Darkroom",
+          "Backseat",
+          "Porch Light",
+          "Gutter",
+          "Chapel",
+          "Waiting Room",
+          "Payphone",
+          "Vestibule",
+          "Corridor"
+        ],
+        "hour": [
+          "2:14 A.M.",
+          "3 A.M.",
+          "4 A.M.",
+          "Last Call",
+          "Low Tide",
+          "First Bell",
+          "Curfew",
+          "Dusk",
+          "Closing Time"
+        ],
+        "adj": [
+          "Pale",
+          "Bruised",
+          "Hollow",
+          "Bitter",
+          "Polite",
+          "Unmailed",
+          "Forgiven",
+          "Cold",
+          "Borrowed",
+          "Sodium",
+          "Quiet",
+          "Silver",
+          "Wet",
+          "Electric",
+          "Broken",
+          "Faded",
+          "Sacred",
+          "Rotten",
+          "Bleached"
+        ],
+        "sub": [
+          "Sugar",
+          "Rust",
+          "Cinder",
+          "Moss",
+          "Blush",
+          "Blood",
+          "Tallow",
+          "Chlorine",
+          "Mint",
+          "Chrome",
+          "Soot",
+          "Plum",
+          "Lace"
+        ],
+        "surf": [
+          "Porcelain",
+          "Newsprint",
+          "Asphalt",
+          "Tin",
+          "Linen",
+          "Velvet",
+          "Tile",
+          "Formica",
+          "Stone",
+          "Glass"
+        ],
+        "pl": [
+          "Unburied",
+          "Sleepless",
+          "Uninvited",
+          "Forgotten",
+          "Unforgiven",
+          "Latecomers",
+          "Strangers",
+          "Witnesses"
+        ],
+        "obj": [
+          "Confession",
+          "Alibi",
+          "Psalm",
+          "Frequency",
+          "Reliquary",
+          "Afterimage",
+          "Gospel",
+          "Lullaby",
+          "Requiem",
+          "Eulogy",
+          "Screening",
+          "Receipt",
+          "Souvenir",
+          "Hymn",
+          "Obituary",
+          "Sermon",
+          "Telegram"
+        ],
+        "city": [
+          "Wrong City",
+          "Dead Channel",
+          "Empty Station",
+          "Borrowed Coat",
+          "Silent Room",
+          "Open Window",
+          "Half Light"
+        ]
       }
     }
   }

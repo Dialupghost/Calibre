@@ -398,8 +398,8 @@ fun PrecisionBezelRenderer(
             val absDelta = abs(delta)
             if (absDelta > 4.2f) continue
 
-            // Gaussian magnifying-loupe focus curve: 1.0 at center, smoothly tapering to 0.0
-            val focusCurve = exp(-(delta * delta) * 1.15f)
+            // Gaussian magnifying-loupe focus curve: 1.0 at center, fades to 0.0 when passively idle
+            val focusCurve = exp(-(delta * delta) * 1.15f) * activeFocusEnergy
             val isFocused = absDelta < 0.5f
             val retreatFactor = if (expandedFolder != null && !isFocused) 0.18f else 1f
 
