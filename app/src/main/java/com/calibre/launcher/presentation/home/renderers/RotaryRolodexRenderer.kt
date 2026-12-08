@@ -211,12 +211,12 @@ fun RotaryRolodexRenderer(
                                 com.calibre.launcher.data.prefs.Handedness.RIGHT -> accumX > 64f
                                 com.calibre.launcher.data.prefs.Handedness.LEFT -> accumX < -64f
                             }
-                            if (list.isNotEmpty() && isInward && abs(accumX) > abs(accumY) * 1.45f) {
+                            if (list.isNotEmpty() && isInward && abs(accumX) > abs(accumY) * 1.15f) {
                                 when (val focused = list[physics.activeIndex(list.size)]) {
                                     is DialItem.SoloApp -> currentOnLaunchApp(focused.app)
                                     is DialItem.Folder -> currentOnToggleFolder(focused.folder.id)
                                 }
-                            } else if (list.isNotEmpty() && isOutward && abs(accumX) > abs(accumY) * 1.45f) {
+                            } else if (list.isNotEmpty() && isOutward && abs(accumX) > abs(accumY) * 1.15f) {
                                 val focused = list[physics.activeIndex(list.size)]
                                 if (focused is DialItem.Folder && state.expandedFolderId == focused.folder.id) {
                                     currentOnToggleFolder(focused.folder.id)
