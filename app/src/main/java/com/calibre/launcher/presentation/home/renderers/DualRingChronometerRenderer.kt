@@ -300,12 +300,15 @@ fun DualRingChronometerRenderer(
                 } else {
                     if (isRight) 0f else Math.PI.toFloat()
                 }
+                val activeCount = if (slideInwardActive && activeItem is DialItem.Folder) {
+                    activeItem.members.size.coerceAtLeast(1)
+                } else 1
                 val fracOffset = if (slideInwardActive) {
-                    (slideMemberIndex - 1.5f) * 0.25f
+                    (slideMemberIndex - (activeCount - 1) / 2f) * 0.35f
                 } else {
-                    renderOffset - renderOffset.roundToInt()
+                    (renderOffset - renderOffset.roundToInt()) * 0.85f
                 }
-                val handAngle = baseTargetAngle + fracOffset * 0.55f
+                val handAngle = baseTargetAngle + fracOffset
                 val handLen = ringRadius * (if (isTouched) 0.92f else 0.78f)
                 drawLine(
                     color = palette.accent.copy(alpha = if (isTouched) 0.85f else 0.40f),
