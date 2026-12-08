@@ -55,6 +55,24 @@
           "accent": "#D4FF00",
           "accent2": null,
           "showcaseMode": "Per-Category"
+        },
+        {
+          "id": "bordeaux_terminal",
+          "name": "Bordeaux Terminal",
+          "bg": "#1A0B0E",
+          "resting": "#6E4A50",
+          "active": "#F7EAEB",
+          "accent": "#FF3B5C",
+          "accent2": "#E5B869"
+        },
+        {
+          "id": "ochre_broadsheet",
+          "name": "Ochre Broadsheet",
+          "bg": "#ECE4D4",
+          "resting": "#8C8170",
+          "active": "#1C1A17",
+          "accent": "#B86B1B",
+          "accent2": "#2C5E4F"
         }
       ]
     },
@@ -116,6 +134,15 @@
           "accent": "#5EEAD4",
           "accent2": null,
           "showcaseMode": "Monochrome + Accent"
+        },
+        {
+          "id": "velvet_espresso",
+          "name": "Velvet Espresso",
+          "bg": "#120D0A",
+          "resting": "#695A50",
+          "active": "#F2E9E1",
+          "accent": "#D98A4E",
+          "accent2": "#78A28F"
         }
       ]
     },
@@ -177,6 +204,15 @@
           "accent": "#111111",
           "accent2": null,
           "showcaseMode": "Monochrome"
+        },
+        {
+          "id": "chalk_graphite",
+          "name": "Chalk & Graphite",
+          "bg": "#E8E8E6",
+          "resting": "#787874",
+          "active": "#141413",
+          "accent": "#3A3A38",
+          "accent2": "#9E9E98"
         }
       ]
     },
@@ -227,6 +263,24 @@
           "accent": "#FF1744",
           "accent2": "#00E5FF",
           "showcaseMode": "Per-Category"
+        },
+        {
+          "id": "phosphor_crt",
+          "name": "Phosphor CRT",
+          "bg": "#050B07",
+          "resting": "#2D6A45",
+          "active": "#D8FFE6",
+          "accent": "#00FF66",
+          "accent2": "#FFB800"
+        },
+        {
+          "id": "ultraviolet_signal",
+          "name": "Ultraviolet Signal",
+          "bg": "#0E0B16",
+          "resting": "#645B78",
+          "active": "#F2EEFF",
+          "accent": "#9D5CFF",
+          "accent2": "#00E5A3"
         }
       ]
     },
@@ -277,6 +331,15 @@
           "accent": "#CAFFBF",
           "accent2": "#BDB2FF",
           "showcaseMode": "Arc Gradient Wave"
+        },
+        {
+          "id": "kyoto_moss",
+          "name": "Kyoto Moss",
+          "bg": "#131712",
+          "resting": "#5D6958",
+          "active": "#EDF2E8",
+          "accent": "#A7C957",
+          "accent2": "#E9C46A"
         }
       ]
     },
