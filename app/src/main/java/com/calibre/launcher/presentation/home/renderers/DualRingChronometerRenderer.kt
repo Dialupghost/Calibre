@@ -107,9 +107,18 @@ fun DualRingChronometerRenderer(
     )
     var renderOffset by remember { mutableFloatStateOf(state.activeDialIndex.toFloat()) }
     var isTouched by remember { mutableStateOf(false) }
+    var isPassiveIdle by remember { mutableStateOf(true) }
+    LaunchedEffect(isTouched, state.expandedFolderId) {
+        if (isTouched || state.expandedFolderId != null) {
+            isPassiveIdle = false
+        } else {
+            kotlinx.coroutines.delay(3000)
+            isPassiveIdle = true
+        }
+    }
     val touchEnergy by androidx.compose.animation.core.animateFloatAsState(
-        targetValue = if (isTouched || state.expandedFolderId != null) 1f else 0f,
-        animationSpec = androidx.compose.animation.core.tween(durationMillis = 220),
+        targetValue = if (isPassiveIdle) 0f else 1f,
+        animationSpec = androidx.compose.animation.core.tween(durationMillis = 650),
         label = "chronoTouchEnergy"
     )
     var slideInwardActive by remember { mutableStateOf(false) }
@@ -436,7 +445,7 @@ fun DualRingChronometerRenderer(
                         val absDelta = abs(delta)
                         if (absDelta > 4.2f) continue
 
-                        val focusCurve = exp(-(delta * delta) * 1.15f)
+                        val focusCurve = exp(-(delta * delta) * 1.15f) * touchEnergy
                         val theta = (delta * 0.27f).coerceIn(-1.25f, 1.25f)
                         val translateY = arcRadiusPx * sin(theta)
                         val arcIndentPx = arcRadiusPx * (1f - cos(theta)) * 0.45f

@@ -89,6 +89,20 @@ fun PrecisionBezelRenderer(
     val physics = remember(detentPx) { RotaryPhysicsEngine(detentSpacingPx = detentPx) }
     var renderOffset by remember { mutableFloatStateOf(state.activeDialIndex.toFloat()) }
     var isDragging by remember { mutableStateOf(false) }
+    var isPassiveIdle by remember { mutableStateOf(true) }
+    LaunchedEffect(isDragging, state.expandedFolderId) {
+        if (isDragging || state.expandedFolderId != null) {
+            isPassiveIdle = false
+        } else {
+            kotlinx.coroutines.delay(3000)
+            isPassiveIdle = true
+        }
+    }
+    val activeFocusEnergy by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = if (isPassiveIdle) 0f else 1f,
+        animationSpec = androidx.compose.animation.core.tween(durationMillis = 650),
+        label = "bezelPassiveFade"
+    )
     val dragEnergy by androidx.compose.animation.core.animateFloatAsState(
         targetValue = if (isDragging) 1f else 0f,
         animationSpec = androidx.compose.animation.core.tween(durationMillis = 180),

@@ -77,6 +77,20 @@ fun RotaryRolodexRenderer(
     val physics = remember(detentPx) { RotaryPhysicsEngine(detentSpacingPx = detentPx) }
     var renderOffset by remember { mutableFloatStateOf(state.activeDialIndex.toFloat()) }
     var isDragging by remember { mutableStateOf(false) }
+    var isPassiveIdle by remember { mutableStateOf(true) }
+    LaunchedEffect(isDragging, state.expandedFolderId) {
+        if (isDragging || state.expandedFolderId != null) {
+            isPassiveIdle = false
+        } else {
+            kotlinx.coroutines.delay(3000)
+            isPassiveIdle = true
+        }
+    }
+    val activeFocusEnergy by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = if (isPassiveIdle) 0f else 1f,
+        animationSpec = androidx.compose.animation.core.tween(durationMillis = 650),
+        label = "rolodexPassiveFade"
+    )
     val dragEnergy by androidx.compose.animation.core.animateFloatAsState(
         targetValue = if (isDragging) 1f else 0f,
         animationSpec = androidx.compose.animation.core.tween(durationMillis = 180),
@@ -308,7 +322,7 @@ fun RotaryRolodexRenderer(
             val absDelta = abs(delta)
             if (absDelta > 3.5f) continue
 
-            val focusCurve = exp(-(delta * delta) * 1.15f) * dragEnergy
+            val focusCurve = exp(-(delta * delta) * 1.15f) * activeFocusEnergy
             val theta = (delta * 0.34f).coerceIn(-1.25f, 1.25f)
             val translateY = drumRadiusPx * sin(theta)
             val tiltDeg = (delta * -22f).coerceIn(-68f, 68f)
@@ -427,6 +441,7 @@ fun RotaryRolodexRenderer(
                     ) {
                         item.members.forEachIndexed { mIdx, member ->
                             val branch = if (mIdx == item.members.lastIndex) "└─" else "├─"
+                            val highlighted = slideInwardActive && idx == slideMemberIndex
                             val memberLabel = TypographyResolver.formatText(
                                 raw = if (member.isWorkProfile) "${member.displayName} [W]" else member.displayName,
                                 slotCase = state.prefs.folderRowSlot.textCase,
@@ -442,7 +457,11 @@ fun RotaryRolodexRenderer(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text("$branch ", color = palette.accent, fontSize = 11.sp)
-                                Text(memberLabel, style = folderStyle, color = palette.active)
+                                Text(
+                                    text = if (highlighted) "▶ $memberLabel" else memberLabel,
+                                    style = folderStyle,
+                                    color = if (highlighted) palette.accent else palette.active
+                                )
                             }
                         }
                     }
