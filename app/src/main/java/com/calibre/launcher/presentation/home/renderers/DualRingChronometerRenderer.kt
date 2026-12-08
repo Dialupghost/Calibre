@@ -92,6 +92,7 @@ fun DualRingChronometerRenderer(
             repeatMode = androidx.compose.animation.core.RepeatMode.Reverse
         ),
         label = "chronoIdleBreath"
+    )
     val idleRevolve by infiniteTransition.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
