@@ -172,7 +172,17 @@ fun DualRingChronometerRenderer(
                         if (slideInwardActive && curItem is DialItem.Folder) {
                             curItem.members.getOrNull(slideMemberIndex)?.let { currentOnLaunchApp(it) }
                         } else {
-                            physics.onFling(velocityTracker.calculateVelocity().y)
+                            val isOutward = when (currentHandedness) {
+                                Handedness.RIGHT -> dragAccumX > 64f
+                                Handedness.LEFT -> dragAccumX < -64f
+                            }
+                            if (isOutward && abs(dragAccumX) > abs(dragAccumY) * 1.15f &&
+                                curItem is DialItem.Folder && state.expandedFolderId == curItem.folder.id
+                            ) {
+                                currentOnToggleFolder(curItem.folder.id)
+                            } else {
+                                physics.onFling(velocityTracker.calculateVelocity().y)
+                            }
                         }
                         isTouched = false
                         slideInwardActive = false

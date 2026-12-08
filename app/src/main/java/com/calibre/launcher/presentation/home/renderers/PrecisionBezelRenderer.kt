@@ -202,12 +202,12 @@ fun PrecisionBezelRenderer(
                                 Handedness.RIGHT -> accumX > 64f
                                 Handedness.LEFT -> accumX < -64f
                             }
-                            if (list.isNotEmpty() && isInward && abs(accumX) > abs(accumY) * 1.45f) {
+                            if (list.isNotEmpty() && isInward && abs(accumX) > abs(accumY) * 1.15f) {
                                 when (val focused = list[physics.activeIndex(list.size)]) {
                                     is DialItem.SoloApp -> currentOnLaunchApp(focused.app)
                                     is DialItem.Folder -> currentOnToggleFolder(focused.folder.id)
                                 }
-                            } else if (isOutward && abs(accumX) > abs(accumY) * 1.45f && currentExpandedFolderId != null) {
+                            } else if (isOutward && abs(accumX) > abs(accumY) * 1.15f && currentExpandedFolderId != null) {
                                 currentOnCollapseFolder()
                             } else {
                                 physics.onFling(velocityTracker.calculateVelocity().y)
