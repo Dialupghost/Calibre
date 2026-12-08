@@ -63,7 +63,9 @@
           "resting": "#6E4A50",
           "active": "#F7EAEB",
           "accent": "#FF3B5C",
-          "accent2": "#E5B869"
+          "accent2": "#E5B869",
+          "subtitle": "Aged wine velvet and phosphor crimson.",
+          "showcaseMode": "monochromeAccent"
         },
         {
           "id": "ochre_broadsheet",
@@ -72,7 +74,9 @@
           "resting": "#8C8170",
           "active": "#1C1A17",
           "accent": "#B86B1B",
-          "accent2": "#2C5E4F"
+          "accent2": "#2C5E4F",
+          "subtitle": "Editorial newsprint with burnt ochre.",
+          "showcaseMode": "monochromeAccent"
         }
       ]
     },
@@ -142,7 +146,9 @@
           "resting": "#695A50",
           "active": "#F2E9E1",
           "accent": "#D98A4E",
-          "accent2": "#78A28F"
+          "accent2": "#78A28F",
+          "subtitle": "Roasted crema and warm walnut shadow.",
+          "showcaseMode": "monochromeAccent"
         }
       ]
     },
@@ -212,7 +218,9 @@
           "resting": "#787874",
           "active": "#141413",
           "accent": "#3A3A38",
-          "accent2": "#9E9E98"
+          "accent2": "#9E9E98",
+          "subtitle": "Matte drafting chalk on raw stone.",
+          "showcaseMode": "monochromeAccent"
         }
       ]
     },
@@ -271,7 +279,9 @@
           "resting": "#2D6A45",
           "active": "#D8FFE6",
           "accent": "#00FF66",
-          "accent2": "#FFB800"
+          "accent2": "#FFB800",
+          "subtitle": "Classic green-screen terminal glow.",
+          "showcaseMode": "monochromeAccent"
         },
         {
           "id": "ultraviolet_signal",
@@ -280,7 +290,9 @@
           "resting": "#645B78",
           "active": "#F2EEFF",
           "accent": "#9D5CFF",
-          "accent2": "#00E5A3"
+          "accent2": "#00E5A3",
+          "subtitle": "Deep midnight void with electric violet.",
+          "showcaseMode": "monochromeAccent"
         }
       ]
     },
@@ -339,7 +351,9 @@
           "resting": "#5D6958",
           "active": "#EDF2E8",
           "accent": "#A7C957",
-          "accent2": "#E9C46A"
+          "accent2": "#E9C46A",
+          "subtitle": "Damp temple stone and spring moss.",
+          "showcaseMode": "monochromeAccent"
         }
       ]
     },
@@ -366,7 +380,9 @@
           "resting": "#9A9488",
           "active": "#161B26",
           "accent": "#1B4DDB",
-          "accent2": "#D94E28"
+          "accent2": "#D94E28",
+          "subtitle": "Warm parchment paper with deep cobalt ink.",
+          "showcaseMode": "monochromeAccent"
         },
         {
           "id": "ferrous_ash",
@@ -375,7 +391,9 @@
           "resting": "#62656C",
           "active": "#EAECEF",
           "accent": "#D4883A",
-          "accent2": "#7A9E9F"
+          "accent2": "#7A9E9F",
+          "subtitle": "Brushed gunmetal steel and oxidized amber.",
+          "showcaseMode": "monochromeAccent"
         },
         {
           "id": "faded_vermilion",
@@ -384,7 +402,9 @@
           "resting": "#6A5D5E",
           "active": "#F6ECEA",
           "accent": "#E34A33",
-          "accent2": "#E0B354"
+          "accent2": "#E0B354",
+          "subtitle": "Sun-bleached cinema poster on dark charcoal.",
+          "showcaseMode": "monochromeAccent"
         },
         {
           "id": "fjord_slate",
@@ -393,7 +413,9 @@
           "resting": "#536471",
           "active": "#E6EEF4",
           "accent": "#47B5FF",
-          "accent2": "#A3E4CB"
+          "accent2": "#A3E4CB",
+          "subtitle": "Cold North Sea slate with glacier cyan.",
+          "showcaseMode": "monochromeAccent"
         }
       ]
     }
