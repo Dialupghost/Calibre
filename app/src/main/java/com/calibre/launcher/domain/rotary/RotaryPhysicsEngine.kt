@@ -11,8 +11,8 @@ import kotlin.math.roundToInt
  */
 class RotaryPhysicsEngine(
     private val detentSpacingPx: Float = 112f,
-    private val dampingPerSec: Float = 6.2f,
-    private val snapStiffness: Float = 18f
+    private val dampingPerSec: Float = 4.6f,
+    private val snapStiffness: Float = 24f
 ) {
     /** Continuous offset in "slot units" (e.g. 2.35 means 35% past slot 2). */
     var offsetSlots: Float = 0f
