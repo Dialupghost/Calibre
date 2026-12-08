@@ -105,13 +105,13 @@ fun DualRingChronometerRenderer(
         ),
         label = "chronoIdleRevolve"
     )
+    var renderOffset by remember { mutableFloatStateOf(state.activeDialIndex.toFloat()) }
+    var isTouched by remember { mutableStateOf(false) }
     val touchEnergy by androidx.compose.animation.core.animateFloatAsState(
         targetValue = if (isTouched || state.expandedFolderId != null) 1f else 0f,
         animationSpec = androidx.compose.animation.core.tween(durationMillis = 220),
         label = "chronoTouchEnergy"
     )
-    var renderOffset by remember { mutableFloatStateOf(state.activeDialIndex.toFloat()) }
-    var isTouched by remember { mutableStateOf(false) }
     var slideInwardActive by remember { mutableStateOf(false) }
     var slideMemberIndex by remember { mutableIntStateOf(0) }
     var dragAccumX by remember { mutableFloatStateOf(0f) }
