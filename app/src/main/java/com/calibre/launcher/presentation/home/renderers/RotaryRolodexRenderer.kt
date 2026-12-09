@@ -467,8 +467,6 @@ fun RotaryRolodexRenderer(
                                     .background(
                                         if (highlighted) palette.accent.copy(alpha = 0.16f) else Color.Transparent
                                     )
-                                modifier = Modifier
-                                    .fillMaxWidth()
                                     .combinedClickable(
                                         onClick = { onLaunchApp(member) },
                                         onLongClick = { onLongPressApp(member) }
