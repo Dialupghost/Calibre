@@ -465,7 +465,7 @@ fun RotaryRolodexRenderer(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .background(
-                                        if (highlighted) palette.accent.copy(alpha = 0.16f) else Color.Transparent
+                                        if (highlighted) palette.accent.copy(alpha = 0.16f) else androidx.compose.ui.graphics.Color.Transparent
                                     )
                                     .combinedClickable(
                                         onClick = { onLaunchApp(member) },
