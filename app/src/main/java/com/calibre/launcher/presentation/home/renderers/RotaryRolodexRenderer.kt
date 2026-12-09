@@ -455,13 +455,18 @@ fun RotaryRolodexRenderer(
                     ) {
                         item.members.forEachIndexed { mIdx, member ->
                             val branch = if (mIdx == item.members.lastIndex) "└─" else "├─"
-                            val highlighted = slideInwardActive && idx == slideMemberIndex
+                            val highlighted = slideInwardActive && mIdx == slideMemberIndex
                             val memberLabel = TypographyResolver.formatText(
                                 raw = if (member.isWorkProfile) "${member.displayName} [W]" else member.displayName,
                                 slotCase = state.prefs.folderRowSlot.textCase,
                                 overrideCase = member.overrideCase
                             )
                             Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .background(
+                                        if (highlighted) palette.accent.copy(alpha = 0.16f) else Color.Transparent
+                                    )
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .combinedClickable(
