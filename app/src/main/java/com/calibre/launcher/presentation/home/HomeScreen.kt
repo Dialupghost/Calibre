@@ -421,6 +421,7 @@ fun HomeScreen(
             onFlipTriggered = { onIntent(MainIntent.FlipHandednessSticky) }
         )
     }
+    }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -654,6 +655,5 @@ private fun StickyHandednessFlipStrip(
                 }
             }
         }
-    }
     }
 }
