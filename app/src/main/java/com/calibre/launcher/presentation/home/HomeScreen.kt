@@ -101,7 +101,11 @@ fun HomeScreen(
     }
 
     val canvasBackground = when (state.prefs.backgroundSurface) {
-        BackgroundSurface.SOLID_CANVAS -> palette.bg
+        BackgroundSurface.SOLID_CANVAS,
+        BackgroundSurface.GRID,
+        BackgroundSurface.DOT_MATRIX,
+        BackgroundSurface.RADIAL_RINGS,
+        BackgroundSurface.DIAGONAL_LINES -> palette.bg
         BackgroundSurface.SYSTEM_WALLPAPER -> palette.bg.copy(alpha = state.prefs.wallpaperScrimAlpha)
     }
 
@@ -111,13 +115,77 @@ fun HomeScreen(
         importedFonts = state.importedFonts
     )
 
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxSize()
             .background(canvasBackground)
-            .statusBarsPadding()
-            .navigationBarsPadding()
     ) {
+        if (state.prefs.backgroundSurface != BackgroundSurface.SOLID_CANVAS &&
+            state.prefs.backgroundSurface != BackgroundSurface.SYSTEM_WALLPAPER
+        ) {
+            androidx.compose.foundation.Canvas(modifier = Modifier.fillMaxSize()) {
+                val lineColor = palette.resting.copy(alpha = 0.14f)
+                when (state.prefs.backgroundSurface) {
+                    BackgroundSurface.GRID -> {
+                        val step = 36.dp.toPx()
+                        var x = 0f
+                        while (x < size.width) {
+                            drawLine(lineColor, androidx.compose.ui.geometry.Offset(x, 0f), androidx.compose.ui.geometry.Offset(x, size.height), 0.75.dp.toPx())
+                            x += step
+                        }
+                        var y = 0f
+                        while (y < size.height) {
+                            drawLine(lineColor, androidx.compose.ui.geometry.Offset(0f, y), androidx.compose.ui.geometry.Offset(size.width, y), 0.75.dp.toPx())
+                            y += step
+                        }
+                    }
+                    BackgroundSurface.DOT_MATRIX -> {
+                        val step = 24.dp.toPx()
+                        val r = 1.2.dp.toPx()
+                        var x = step * 0.5f
+                        while (x < size.width) {
+                            var y = step * 0.5f
+                            while (y < size.height) {
+                                drawCircle(lineColor, r, androidx.compose.ui.geometry.Offset(x, y))
+                                y += step
+                            }
+                            x += step
+                        }
+                    }
+                    BackgroundSurface.RADIAL_RINGS -> {
+                        val cx = size.width * 0.5f
+                        val cy = size.height * 0.5f
+                        val step = 48.dp.toPx()
+                        var r = step
+                        while (r < size.maxDimension) {
+                            drawCircle(lineColor, r, androidx.compose.ui.geometry.Offset(cx, cy), style = androidx.compose.ui.graphics.drawscope.Stroke(0.8.dp.toPx()))
+                            r += step
+                        }
+                    }
+                    BackgroundSurface.DIAGONAL_LINES -> {
+                        val step = 28.dp.toPx()
+                        var d = -size.height
+                        while (d < size.width + size.height) {
+                            drawLine(
+                                lineColor,
+                                androidx.compose.ui.geometry.Offset(d, 0f),
+                                androidx.compose.ui.geometry.Offset(d - size.height, size.height),
+                                0.75.dp.toPx()
+                            )
+                            d += step
+                        }
+                    }
+                    else -> {}
+                }
+            }
+        }
+
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .statusBarsPadding()
+                .navigationBarsPadding()
+        ) {
         // Top Telemetry / Minimal / Editorial Header
         Column(
             modifier = Modifier
@@ -586,5 +654,6 @@ private fun StickyHandednessFlipStrip(
                 }
             }
         }
+    }
     }
 }

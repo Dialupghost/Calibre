@@ -23,6 +23,10 @@ enum class ColorMode {
 
 enum class BackgroundSurface {
     SOLID_CANVAS,
+    GRID,
+    DOT_MATRIX,
+    RADIAL_RINGS,
+    DIAGONAL_LINES,
     SYSTEM_WALLPAPER
 }
 
