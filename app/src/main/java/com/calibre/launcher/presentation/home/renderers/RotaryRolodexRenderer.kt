@@ -399,7 +399,11 @@ fun RotaryRolodexRenderer(
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
+                    horizontalArrangement = if (currentHandedness == com.calibre.launcher.data.prefs.Handedness.RIGHT) {
+                        Arrangement.End
+                    } else {
+                        Arrangement.Start
+                    }
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (chrome != ChromeDensity.AIR) {
