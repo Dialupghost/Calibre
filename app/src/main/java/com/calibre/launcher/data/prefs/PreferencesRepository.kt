@@ -35,6 +35,7 @@ class PreferencesRepository(private val context: Context) {
         val SHOW_WORK_PROFILE = booleanPreferencesKey("show_work_profile")
         val CLOCK_FORMAT = stringPreferencesKey("clock_format")
         val HEADER_STYLE = stringPreferencesKey("header_style")
+        val SCROLL_FEEL = stringPreferencesKey("scroll_feel")
         val SHOW_BATTERY = booleanPreferencesKey("show_battery")
         val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
 
@@ -64,6 +65,7 @@ class PreferencesRepository(private val context: Context) {
             showWorkProfile = p[Keys.SHOW_WORK_PROFILE] ?: defaults.showWorkProfile,
             clockFormat = p[Keys.CLOCK_FORMAT].toEnumOrDefault(defaults.clockFormat),
             headerStyle = p[Keys.HEADER_STYLE].toEnumOrDefault(defaults.headerStyle),
+            scrollFeel = p[Keys.SCROLL_FEEL].toEnumOrDefault(defaults.scrollFeel),
             showBattery = p[Keys.SHOW_BATTERY] ?: defaults.showBattery,
             onboardingCompleted = p[Keys.ONBOARDING_COMPLETED] ?: defaults.onboardingCompleted,
             headerSlot = readSlot(p, "header", defaults.headerSlot),
@@ -148,6 +150,10 @@ class PreferencesRepository(private val context: Context) {
 
     suspend fun setHeaderStyle(style: HeaderStyle) {
         context.calibreDataStore.edit { it[Keys.HEADER_STYLE] = style.name }
+    }
+
+    suspend fun setScrollFeel(feel: ScrollFeel) {
+        context.calibreDataStore.edit { it[Keys.SCROLL_FEEL] = feel.name }
     }
 
     suspend fun setShowBattery(show: Boolean) {

@@ -13,6 +13,7 @@ import com.calibre.launcher.data.prefs.FlapAnimationStyle
 import com.calibre.launcher.data.prefs.Handedness
 import com.calibre.launcher.data.prefs.HapticLevel
 import com.calibre.launcher.data.prefs.HeaderStyle
+import com.calibre.launcher.data.prefs.ScrollFeel
 import com.calibre.launcher.data.prefs.TypographySlotConfig
 import com.calibre.launcher.data.prefs.UserPreferences
 import com.calibre.launcher.data.theme.CalibreTheme
@@ -176,6 +177,7 @@ sealed interface MainIntent {
     data class SetShowWorkProfile(val show: Boolean) : MainIntent
     data class SetClockFormat(val format: ClockFormat) : MainIntent
     data class SetHeaderStyle(val style: HeaderStyle) : MainIntent
+    data class SetScrollFeel(val feel: ScrollFeel) : MainIntent
     data class SetShowBattery(val show: Boolean) : MainIntent
     data class UpdateTypographySlot(val prefix: String, val config: TypographySlotConfig) : MainIntent
     data class ImportFontUri(val uri: Uri) : MainIntent

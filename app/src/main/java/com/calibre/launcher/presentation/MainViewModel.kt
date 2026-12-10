@@ -476,6 +476,10 @@ class MainViewModel(
                 preferencesRepository.setHeaderStyle(intent.style)
             }
 
+            is MainIntent.SetScrollFeel -> scope.launch {
+                preferencesRepository.setScrollFeel(intent.feel)
+            }
+
             is MainIntent.SetShowBattery -> scope.launch {
                 preferencesRepository.setShowBattery(intent.show)
             }

@@ -48,6 +48,7 @@ import com.calibre.launcher.data.prefs.FlapAnimationStyle
 import com.calibre.launcher.data.prefs.Handedness
 import com.calibre.launcher.data.prefs.HapticLevel
 import com.calibre.launcher.data.prefs.HeaderStyle
+import com.calibre.launcher.data.prefs.ScrollFeel
 import com.calibre.launcher.data.prefs.TextCaseMode
 import com.calibre.launcher.data.prefs.TypographySlotConfig
 import com.calibre.launcher.data.theme.CalibreTheme
@@ -226,6 +227,20 @@ private fun LayoutAndChromeTab(
             accent = p.accent,
             resting = p.resting,
             onSelect = { onIntent(MainIntent.SetHeaderStyle(it)) }
+        )
+
+        SectionLabel("SCROLL PHYSICS", p.resting)
+        ChipRow(
+            options = listOf(
+                ScrollFeel.PRECISION_DETENT to "PRECISION",
+                ScrollFeel.SILKY_FLYWHEEL to "FLYWHEEL",
+                ScrollFeel.HEAVY_MECHANICAL to "HEAVY",
+                ScrollFeel.MAGNETIC_SNAP to "MAGNETIC"
+            ),
+            selected = state.prefs.scrollFeel,
+            accent = p.accent,
+            resting = p.resting,
+            onSelect = { onIntent(MainIntent.SetScrollFeel(it)) }
         )
 
         ToggleRow(

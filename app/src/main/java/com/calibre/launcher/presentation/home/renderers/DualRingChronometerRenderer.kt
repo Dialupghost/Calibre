@@ -82,7 +82,13 @@ fun DualRingChronometerRenderer(
     val density = LocalDensity.current
     val arcRadiusPx = with(density) { 240.dp.toPx() }
     val detentPx = with(density) { 74.dp.toPx() }
-    val physics = remember(detentPx) { RotaryPhysicsEngine(detentSpacingPx = detentPx) }
+    val physics = remember(detentPx, state.prefs.scrollFeel) {
+        RotaryPhysicsEngine(
+            detentSpacingPx = detentPx,
+            dampingPerSec = state.prefs.scrollFeel.dampingPerSec,
+            snapStiffness = state.prefs.scrollFeel.snapStiffness
+        )
+    }
     val infiniteTransition = androidx.compose.animation.core.rememberInfiniteTransition(label = "chronoIdle")
     val idleBreath by infiniteTransition.animateFloat(
         initialValue = 0f,

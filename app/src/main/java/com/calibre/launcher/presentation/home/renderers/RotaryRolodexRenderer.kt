@@ -76,7 +76,13 @@ fun RotaryRolodexRenderer(
     val density = LocalDensity.current
     val drumRadiusPx = with(density) { 230.dp.toPx() }
     val detentPx = with(density) { 80.dp.toPx() }
-    val physics = remember(detentPx) { RotaryPhysicsEngine(detentSpacingPx = detentPx) }
+    val physics = remember(detentPx, state.prefs.scrollFeel) {
+        RotaryPhysicsEngine(
+            detentSpacingPx = detentPx,
+            dampingPerSec = state.prefs.scrollFeel.dampingPerSec,
+            snapStiffness = state.prefs.scrollFeel.snapStiffness
+        )
+    }
     var renderOffset by remember { mutableFloatStateOf(state.activeDialIndex.toFloat()) }
     var isDragging by remember { mutableStateOf(false) }
     var isPassiveIdle by remember { mutableStateOf(true) }
