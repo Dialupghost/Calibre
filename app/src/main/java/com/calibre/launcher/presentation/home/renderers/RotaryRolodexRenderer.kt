@@ -405,14 +405,14 @@ fun RotaryRolodexRenderer(
                         Arrangement.Start
                     }
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
                         if (chrome != ChromeDensity.AIR) {
                             Text(
-                                text = "${if (focusCurve > 0.6f) "●" else "○"} ${item.indexNumber.toString().padStart(2, '0')}",
+                                text = item.indexNumber.toString().padStart(2, '0'),
                                 color = lerp(palette.resting, palette.accent, focusCurve),
-                                fontSize = 11.sp
+                                fontSize = 10.sp,
+                                modifier = Modifier.width(24.dp)
                             )
-                            Spacer(Modifier.width(10.dp))
                         }
                         val slotSizeSp = androidx.compose.ui.util.lerp(
                             state.prefs.restingDialSlot.sizeSp,
@@ -433,14 +433,6 @@ fun RotaryRolodexRenderer(
                             color = color,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                    if (absDelta < 0.5f && !isExpanded && chrome != ChromeDensity.AIR) {
-                        Box(
-                            modifier = Modifier
-                                .width(18.dp)
-                                .height(1.dp)
-                                .background(palette.accent.copy(alpha = 0.65f))
                         )
                     }
 
