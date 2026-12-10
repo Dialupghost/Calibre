@@ -38,6 +38,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import com.calibre.launcher.data.db.AppEntity
 import com.calibre.launcher.data.font.FontManager
 import com.calibre.launcher.data.prefs.ChromeDensity
@@ -350,7 +351,7 @@ fun RotaryRolodexRenderer(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .androidx.compose.ui.zIndex(if (isExpanded) 10f else 1f - absDelta * 0.1f)
+                    .zIndex(if (isExpanded) 10f else 1f - absDelta * 0.1f)
                     .graphicsLayer {
                         cameraDistance = 14f * density.density
                         translationY = translateY
