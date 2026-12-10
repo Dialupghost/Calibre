@@ -350,6 +350,7 @@ fun RotaryRolodexRenderer(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .androidx.compose.ui.zIndex(if (isExpanded) 10f else 1f - absDelta * 0.1f)
                     .graphicsLayer {
                         cameraDistance = 14f * density.density
                         translationY = translateY
