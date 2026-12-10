@@ -343,13 +343,19 @@ private fun FontsAndSizesTab(
                 .padding(horizontal = 12.dp, vertical = 8.dp)
         )
 
+        val sizeRange = when (selectedSlot) {
+            "header" -> 8f..16f
+            "active" -> 16f..30f
+            "resting" -> 10f..20f
+            else -> 10f..18f
+        }
         SectionLabel("SIZE: ${slotConfig.sizeSp.toInt()} SP", p.resting)
         Slider(
-            value = slotConfig.sizeSp,
+            value = slotConfig.sizeSp.coerceIn(sizeRange.start, sizeRange.endInclusive),
             onValueChange = {
                 onIntent(MainIntent.UpdateTypographySlot(selectedSlot, slotConfig.copy(sizeSp = it)))
             },
-            valueRange = 9f..36f
+            valueRange = sizeRange
         )
 
         SectionLabel("WEIGHT: ${slotConfig.weight}", p.resting)
