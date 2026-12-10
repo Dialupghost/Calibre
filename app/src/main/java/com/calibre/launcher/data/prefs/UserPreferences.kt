@@ -97,6 +97,7 @@ data class UserPreferences(
     val showWorkProfile: Boolean = true,
     val clockFormat: ClockFormat = ClockFormat.H24_SECONDS,
     val headerStyle: HeaderStyle = HeaderStyle.TELEMETRY,
+    val scrollFeel: ScrollFeel = ScrollFeel.PRECISION_DETENT,
     val showBattery: Boolean = true,
     val onboardingCompleted: Boolean = false,
     // 4 Global Typography Slots (completely independent from Color Themes)
