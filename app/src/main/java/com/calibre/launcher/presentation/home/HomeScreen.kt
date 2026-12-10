@@ -386,33 +386,20 @@ fun HomeScreen(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = if (state.isAllAppsMode) "← DIAL" else "ALL APPS",
-                style = headerStyle,
-                color = palette.accent,
+            Box(
                 modifier = Modifier
+                    .fillMaxWidth()
                     .border(1.dp, palette.accent.copy(alpha = 0.7f))
                     .clickable { onIntent(MainIntent.ToggleAllAppsMode) }
-                    .padding(horizontal = 12.dp, vertical = 7.dp)
-            )
-            Text(
-                text = "ORGANIZE",
-                style = headerStyle,
-                color = palette.active,
-                modifier = Modifier
-                    .border(0.75.dp, palette.resting.copy(alpha = 0.5f))
-                    .clickable { onIntent(MainIntent.OpenSurface(AppSurface.ORGANIZER)) }
-                    .padding(horizontal = 12.dp, vertical = 7.dp)
-            )
-            Text(
-                text = "SETTINGS",
-                style = headerStyle,
-                color = palette.active,
-                modifier = Modifier
-                    .border(0.75.dp, palette.resting.copy(alpha = 0.5f))
-                    .clickable { onIntent(MainIntent.OpenSurface(AppSurface.THEME_STUDIO)) }
-                    .padding(horizontal = 12.dp, vertical = 7.dp)
-            )
+                    .padding(vertical = 9.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = if (state.isAllAppsMode) "← BACK TO DIAL" else "ALL APPS",
+                    style = headerStyle,
+                    color = palette.accent
+                )
+            }
         }
 
         // Safe Bottom Strip above navigationBarsPadding(): Secret Sticky Handedness Flip
@@ -449,12 +436,39 @@ private fun AllAppsMorphView(
             .fillMaxSize()
             .padding(horizontal = 20.dp)
     ) {
-        Text(
-            text = "ALL APPS (${state.searchResults.size})",
-            color = palette.resting,
-            fontSize = 10.sp,
-            modifier = Modifier.padding(bottom = 6.dp)
-        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 8.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "ALL APPS (${state.searchResults.size})",
+                color = palette.resting,
+                fontSize = 10.sp
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = "ORGANIZE",
+                    color = palette.active,
+                    fontSize = 10.sp,
+                    modifier = Modifier
+                        .border(0.75.dp, palette.resting.copy(alpha = 0.5f))
+                        .clickable { onIntent(MainIntent.OpenSurface(AppSurface.ORGANIZER)) }
+                        .padding(horizontal = 10.dp, vertical = 4.dp)
+                )
+                Text(
+                    text = "SETTINGS",
+                    color = palette.accent,
+                    fontSize = 10.sp,
+                    modifier = Modifier
+                        .border(0.75.dp, palette.accent.copy(alpha = 0.65f))
+                        .clickable { onIntent(MainIntent.OpenSurface(AppSurface.THEME_STUDIO)) }
+                        .padding(horizontal = 10.dp, vertical = 4.dp)
+                )
+            }
+        }
         LazyColumn(
             modifier = Modifier
                 .weight(1f)
