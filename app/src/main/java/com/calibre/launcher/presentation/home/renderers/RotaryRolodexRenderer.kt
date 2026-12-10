@@ -485,11 +485,18 @@ fun RotaryRolodexRenderer(
                                     ),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text("$branch ", color = palette.accent, fontSize = 11.sp)
                                 Text(
-                                    text = if (highlighted) "▶ $memberLabel" else memberLabel,
+                                    text = if (highlighted) "▶" else branch,
+                                    color = palette.accent,
+                                    fontSize = 11.sp,
+                                    modifier = Modifier.width(22.dp)
+                                )
+                                Text(
+                                    text = memberLabel,
                                     style = folderStyle,
-                                    color = if (highlighted) palette.accent else palette.active
+                                    color = if (highlighted) palette.accent else palette.active,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
                         }
