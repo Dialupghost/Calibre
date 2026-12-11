@@ -111,6 +111,7 @@ data class MainUiState(
     val activeDialIndex: Int = 0,
     val expandedFolderId: String? = null,
     val isAllAppsMode: Boolean = false,
+    val pendingLaunchApp: AppEntity? = null,
     val searchQuery: String = "",
     val searchResults: List<AppEntity> = emptyList(),
     val unreadCounts: Map<String, Int> = emptyMap(),

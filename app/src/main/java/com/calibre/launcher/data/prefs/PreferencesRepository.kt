@@ -36,6 +36,7 @@ class PreferencesRepository(private val context: Context) {
         val CLOCK_FORMAT = stringPreferencesKey("clock_format")
         val HEADER_STYLE = stringPreferencesKey("header_style")
         val SCROLL_FEEL = stringPreferencesKey("scroll_feel")
+        val CONFIRM_APP_LAUNCH = booleanPreferencesKey("confirm_app_launch")
         val SHOW_BATTERY = booleanPreferencesKey("show_battery")
         val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
 
@@ -155,6 +156,10 @@ class PreferencesRepository(private val context: Context) {
 
     suspend fun setScrollFeel(feel: ScrollFeel) {
         context.calibreDataStore.edit { it[Keys.SCROLL_FEEL] = feel.name }
+    }
+
+    suspend fun setConfirmAppLaunch(confirm: Boolean) {
+        context.calibreDataStore.edit { it[Keys.CONFIRM_APP_LAUNCH] = confirm }
     }
 
     suspend fun setShowBattery(show: Boolean) {
