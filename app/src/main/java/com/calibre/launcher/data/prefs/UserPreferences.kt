@@ -59,10 +59,10 @@ enum class HeaderStyle {
 }
 
 enum class ScrollFeel(val dampingPerSec: Float, val snapStiffness: Float) {
-    PRECISION_DETENT(4.6f, 24f),
-    SILKY_FLYWHEEL(2.4f, 16f),
-    HEAVY_MECHANICAL(7.5f, 32f),
-    MAGNETIC_SNAP(5.5f, 42f)
+    PRECISION_DETENT(5.0f, 28f),
+    SILKY_FLYWHEEL(1.1f, 10f),
+    HEAVY_MECHANICAL(12.0f, 18f),
+    MAGNETIC_SNAP(6.5f, 65f)
 }
 
 enum class TextCaseMode {
