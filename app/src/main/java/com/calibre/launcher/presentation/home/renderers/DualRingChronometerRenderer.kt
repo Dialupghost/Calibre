@@ -299,6 +299,27 @@ fun DualRingChronometerRenderer(
                     size = bracketSize,
                     style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.6.dp.toPx())
                 )
+                // Additional concentric partial rings of different sizes
+                val innerArcR = ringRadius * 0.64f
+                drawArc(
+                    color = palette.accent.copy(alpha = if (isTouched) 0.36f else 0.16f),
+                    startAngle = (if (isRight) -35f else 145f) + (renderOffset * 8f),
+                    sweepAngle = 75f,
+                    useCenter = false,
+                    topLeft = Offset(centerX - innerArcR, centerY - innerArcR),
+                    size = androidx.compose.ui.geometry.Size(innerArcR * 2f, innerArcR * 2f),
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.2.dp.toPx())
+                )
+                val outerArcR = ringRadius * 1.06f
+                drawArc(
+                    color = palette.resting.copy(alpha = 0.24f),
+                    startAngle = (if (isRight) 115f else -65f) - (renderOffset * 6f),
+                    sweepAngle = 135f,
+                    useCenter = false,
+                    topLeft = Offset(centerX - outerArcR, centerY - outerArcR),
+                    size = androidx.compose.ui.geometry.Size(outerArcR * 2f, outerArcR * 2f),
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.8.dp.toPx())
+                )
                 val baseAngle = renderOffset * 0.35f + (1f - touchEnergy) * (idleRevolve * 2f * Math.PI.toFloat())
                 if (chrome == ChromeDensity.INSTRUMENT) {
                     for (s in 0 until 12) {

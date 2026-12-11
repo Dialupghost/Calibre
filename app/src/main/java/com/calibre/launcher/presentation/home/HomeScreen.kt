@@ -123,56 +123,95 @@ fun HomeScreen(
         if (state.prefs.backgroundSurface != BackgroundSurface.SOLID_CANVAS &&
             state.prefs.backgroundSurface != BackgroundSurface.SYSTEM_WALLPAPER
         ) {
+            val bgScrollPhase by androidx.compose.animation.core.animateFloatAsState(
+                targetValue = state.activeDialIndex.toFloat(),
+                animationSpec = androidx.compose.animation.core.tween(durationMillis = 260),
+                label = "bgScrollPhase"
+            )
             androidx.compose.foundation.Canvas(modifier = Modifier.fillMaxSize()) {
-                val lineColor = palette.resting.copy(alpha = 0.14f)
+                val lineColor = palette.resting.copy(alpha = 0.24f)
+                val accentLineColor = palette.accent.copy(alpha = 0.14f)
+                val shiftPx = (bgScrollPhase * 14f) % 48f
                 when (state.prefs.backgroundSurface) {
                     BackgroundSurface.GRID -> {
                         val step = 36.dp.toPx()
                         var x = 0f
+                        var colIdx = 0
                         while (x < size.width) {
-                            drawLine(lineColor, androidx.compose.ui.geometry.Offset(x, 0f), androidx.compose.ui.geometry.Offset(x, size.height), 0.75.dp.toPx())
+                            drawLine(
+                                if (colIdx % 3 == 0) accentLineColor else lineColor,
+                                androidx.compose.ui.geometry.Offset(x, 0f),
+                                androidx.compose.ui.geometry.Offset(x, size.height),
+                                if (colIdx % 3 == 0) 1.2.dp.toPx() else 0.85.dp.toPx()
+                            )
                             x += step
+                            colIdx++
                         }
-                        var y = 0f
+                        var y = -step + (shiftPx % step)
+                        var rowIdx = 0
                         while (y < size.height) {
-                            drawLine(lineColor, androidx.compose.ui.geometry.Offset(0f, y), androidx.compose.ui.geometry.Offset(size.width, y), 0.75.dp.toPx())
+                            drawLine(
+                                if (rowIdx % 3 == 0) accentLineColor else lineColor,
+                                androidx.compose.ui.geometry.Offset(0f, y),
+                                androidx.compose.ui.geometry.Offset(size.width, y),
+                                if (rowIdx % 3 == 0) 1.2.dp.toPx() else 0.85.dp.toPx()
+                            )
                             y += step
+                            rowIdx++
                         }
                     }
                     BackgroundSurface.DOT_MATRIX -> {
                         val step = 24.dp.toPx()
-                        val r = 1.2.dp.toPx()
+                        val r = 1.8.dp.toPx()
                         var x = step * 0.5f
+                        var ix = 0
                         while (x < size.width) {
-                            var y = step * 0.5f
+                            var y = -step + (shiftPx % step)
+                            var iy = 0
                             while (y < size.height) {
-                                drawCircle(lineColor, r, androidx.compose.ui.geometry.Offset(x, y))
+                                val isAccent = (ix + iy) % 4 == 0
+                                drawCircle(
+                                    if (isAccent) accentLineColor else lineColor,
+                                    if (isAccent) r * 1.3f else r,
+                                    androidx.compose.ui.geometry.Offset(x, y)
+                                )
                                 y += step
+                                iy++
                             }
                             x += step
+                            ix++
                         }
                     }
                     BackgroundSurface.RADIAL_RINGS -> {
                         val cx = size.width * 0.5f
                         val cy = size.height * 0.5f
-                        val step = 48.dp.toPx()
-                        var r = step
+                        val step = 44.dp.toPx()
+                        var r = step + (shiftPx % step) * 0.5f
+                        var ringIdx = 0
                         while (r < size.maxDimension) {
-                            drawCircle(lineColor, r, androidx.compose.ui.geometry.Offset(cx, cy), style = androidx.compose.ui.graphics.drawscope.Stroke(0.8.dp.toPx()))
+                            drawCircle(
+                                if (ringIdx % 2 == 0) lineColor else accentLineColor,
+                                r,
+                                androidx.compose.ui.geometry.Offset(cx, cy),
+                                style = androidx.compose.ui.graphics.drawscope.Stroke(if (ringIdx % 2 == 0) 1.2.dp.toPx() else 0.9.dp.toPx())
+                            )
                             r += step
+                            ringIdx++
                         }
                     }
                     BackgroundSurface.DIAGONAL_LINES -> {
-                        val step = 28.dp.toPx()
-                        var d = -size.height
+                        val step = 26.dp.toPx()
+                        var d = -size.height + (shiftPx % step)
+                        var idx = 0
                         while (d < size.width + size.height) {
                             drawLine(
-                                lineColor,
+                                if (idx % 3 == 0) accentLineColor else lineColor,
                                 androidx.compose.ui.geometry.Offset(d, 0f),
                                 androidx.compose.ui.geometry.Offset(d - size.height, size.height),
-                                0.75.dp.toPx()
+                                if (idx % 3 == 0) 1.2.dp.toPx() else 0.85.dp.toPx()
                             )
                             d += step
+                            idx++
                         }
                     }
                     else -> {}
