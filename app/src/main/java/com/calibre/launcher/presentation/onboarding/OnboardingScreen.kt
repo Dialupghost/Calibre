@@ -154,7 +154,17 @@ fun OnboardingScreen(
                     }
                     Spacer(Modifier.height(6.dp))
                     Text("STARTING THEME PRESET", color = p.resting, fontSize = 10.sp)
-                    val starterThemes = state.curatedCollections.flatMap { it.themes }.take(6)
+                    val allThemes = state.curatedCollections.flatMap { it.themes }
+                    val iconicIds = listOf(
+                        "red_gospel",
+                        "cobalt_cinema",
+                        "pewter_fog",
+                        "phosphor_crt",
+                        "pink_on_porcelain",
+                        "cobalt_vellum"
+                    )
+                    val starterThemes = iconicIds.mapNotNull { id -> allThemes.firstOrNull { it.id == id } }
+                        .ifEmpty { allThemes.take(6) }
                     starterThemes.forEach { theme ->
                         val selected = theme.id == state.activeTheme.id
                         Text(
