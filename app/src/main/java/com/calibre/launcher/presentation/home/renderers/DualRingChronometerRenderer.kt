@@ -346,7 +346,7 @@ fun DualRingChronometerRenderer(
                         centerX + handLen * kotlin.math.cos(handAngle),
                         centerY + handLen * kotlin.math.sin(handAngle)
                     ),
-                    strokeWidth = if (isTouched) 2.dp.toPx() else 1.2.dp.toPx()
+                    strokeWidth = if (isTouched) 3.dp.toPx() else 2.dp.toPx()
                 )
                 drawCircle(
                     color = palette.accent,
