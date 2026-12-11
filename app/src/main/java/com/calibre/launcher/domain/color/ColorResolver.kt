@@ -194,39 +194,40 @@ object ColorResolver {
 
             "monochrome" -> {
                 val dark = random.nextBoolean()
-                bg = if (dark) hslToHex(0f, 0f, r(6f, 28f)) else hslToHex(0f, 0f, r(72f, 96f))
-                active = if (dark) hslToHex(0f, 0f, r(90f, 99f)) else hslToHex(0f, 0f, r(4f, 14f))
-                resting = hslToHex(0f, 0f, if (dark) r(42f, 58f) else r(42f, 58f))
-                accent = hslToHex(0f, 0f, if (dark) r(74f, 88f) else r(18f, 32f))
+                bg = if (dark) hslToHex(0f, 0f, r(8f, 36f)) else hslToHex(0f, 0f, r(64f, 92f))
+                active = if (dark) hslToHex(0f, 0f, r(82f, 98f)) else hslToHex(0f, 0f, r(4f, 18f))
+                resting = hslToHex(0f, 0f, if (dark) r(44f, 62f) else r(38f, 54f))
+                accent = hslToHex(0f, 0f, if (dark) r(70f, 88f) else r(16f, 32f))
             }
 
             "ladder" -> {
-                bg = hslToHex(hue, r(0f, 8f), r(3f, 8f))
-                resting = hslToHex(hue, r(0f, 6f), r(32f, 40f))
-                active = hslToHex(hue, r(0f, 6f), r(92f, 97f))
-                accent = hslToHex(hue, r(0f, 6f), r(60f, 70f))
+                bg = hslToHex(hue, r(2f, 12f), r(10f, 32f))
+                resting = hslToHex(hue, r(2f, 10f), r(42f, 54f))
+                active = hslToHex(hue, r(2f, 10f), r(84f, 96f))
+                accent = hslToHex(hue, r(2f, 12f), r(64f, 76f))
             }
 
             "pastel" -> {
                 val dark = random.nextBoolean()
-                bg = if (dark) hslToHex(hue, r(15f, 30f), r(6f, 10f)) else hslToHex(hue, r(40f, 70f), r(96f, 98f))
-                active = if (dark) hslToHex(hue, r(70f, 90f), r(80f, 88f)) else hslToHex(hue + 180f, r(25f, 40f), r(18f, 24f))
-                resting = hslToHex(hue, r(10f, 20f), if (dark) r(48f, 56f) else r(66f, 74f))
-                accent = hslToHex(hue + r(100f, 200f), r(70f, 95f), if (dark) r(82f, 88f) else r(64f, 72f))
+                bg = if (dark) hslToHex(hue, r(22f, 45f), r(10f, 24f)) else hslToHex(hue, r(35f, 75f), r(78f, 95f))
+                active = if (dark) hslToHex(hue + r(90f, 240f), r(60f, 90f), r(78f, 90f)) else hslToHex(hue + r(120f, 240f), r(30f, 55f), r(12f, 24f))
+                resting = hslToHex(hue, r(15f, 30f), if (dark) r(48f, 60f) else r(52f, 66f))
+                accent = hslToHex(hue + r(100f, 220f), r(65f, 95f), if (dark) r(76f, 88f) else r(48f, 64f))
             }
 
             "neon" -> {
-                bg = hslToHex(hue, r(35f, 60f), r(3f, 6f))
-                resting = hslToHex(hue, r(20f, 35f), r(32f, 42f))
-                active = hslToHex(hue + r(150f, 210f), 100f, r(55f, 60f))
-                accent = hslToHex(hue + r(0f, 60f), 100f, r(55f, 62f))
+                bg = hslToHex(hue, r(45f, 80f), r(8f, 22f))
+                resting = hslToHex(hue, r(30f, 50f), r(38f, 50f))
+                active = hslToHex(hue + r(130f, 230f), 100f, r(58f, 72f))
+                accent = hslToHex(hue + r(20f, 90f), 100f, r(55f, 68f))
             }
 
             else -> { // pop
-                bg = hslToHex(hue, r(0f, 25f), r(2f, 6f))
-                resting = hslToHex(hue, r(5f, 15f), r(38f, 46f))
-                active = hslToHex(hue, r(0f, 30f), r(90f, 96f))
-                accent = hslToHex(r(340f, 370f), r(85f, 100f), r(45f, 52f))
+                val dark = random.nextBoolean()
+                bg = if (dark) hslToHex(hue, r(25f, 65f), r(8f, 24f)) else hslToHex(hue, r(25f, 60f), r(76f, 92f))
+                resting = hslToHex(hue, r(15f, 35f), if (dark) r(42f, 54f) else r(44f, 58f))
+                active = if (dark) hslToHex(hue + r(120f, 240f), r(40f, 85f), r(82f, 94f)) else hslToHex(hue + r(120f, 240f), r(40f, 80f), r(10f, 22f))
+                accent = hslToHex(hue + r(60f, 300f), r(80f, 100f), if (dark) r(52f, 64f) else r(38f, 52f))
             }
         }
         val finalBg = lockedColors["bg"] ?: bg
