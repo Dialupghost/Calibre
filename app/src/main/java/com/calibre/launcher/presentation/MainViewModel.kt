@@ -219,8 +219,22 @@ class MainViewModel(
             }
 
             is MainIntent.LaunchApp -> {
-                appDiscoveryService.launchApp(intent.app)
-                _uiState.update { it.copy(expandedFolderId = null, isAllAppsMode = false, searchQuery = "") }
+                if (_uiState.value.prefs.confirmAppLaunch) {
+                    _uiState.update { it.copy(pendingLaunchApp = intent.app) }
+                } else {
+                    appDiscoveryService.launchApp(intent.app)
+                    _uiState.update { it.copy(expandedFolderId = null, isAllAppsMode = false, searchQuery = "") }
+                }
+            }
+
+            MainIntent.ConfirmPendingLaunch -> {
+                val app = _uiState.value.pendingLaunchApp
+                _uiState.update { it.copy(pendingLaunchApp = null, expandedFolderId = null, isAllAppsMode = false, searchQuery = "") }
+                if (app != null) appDiscoveryService.launchApp(app)
+            }
+
+            MainIntent.DismissPendingLaunch -> {
+                _uiState.update { it.copy(pendingLaunchApp = null) }
             }
 
             is MainIntent.ToggleFolder -> {
@@ -478,6 +492,10 @@ class MainViewModel(
 
             is MainIntent.SetScrollFeel -> scope.launch {
                 preferencesRepository.setScrollFeel(intent.feel)
+            }
+
+            is MainIntent.SetConfirmAppLaunch -> scope.launch {
+                preferencesRepository.setConfirmAppLaunch(intent.confirm)
             }
 
             is MainIntent.SetShowBattery -> scope.launch {

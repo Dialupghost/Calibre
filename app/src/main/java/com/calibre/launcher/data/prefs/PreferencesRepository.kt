@@ -66,6 +66,7 @@ class PreferencesRepository(private val context: Context) {
             clockFormat = p[Keys.CLOCK_FORMAT].toEnumOrDefault(defaults.clockFormat),
             headerStyle = p[Keys.HEADER_STYLE].toEnumOrDefault(defaults.headerStyle),
             scrollFeel = p[Keys.SCROLL_FEEL].toEnumOrDefault(defaults.scrollFeel),
+            confirmAppLaunch = p[Keys.CONFIRM_APP_LAUNCH] ?: defaults.confirmAppLaunch,
             showBattery = p[Keys.SHOW_BATTERY] ?: defaults.showBattery,
             onboardingCompleted = p[Keys.ONBOARDING_COMPLETED] ?: defaults.onboardingCompleted,
             headerSlot = readSlot(p, "header", defaults.headerSlot),

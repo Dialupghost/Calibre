@@ -244,6 +244,15 @@ private fun LayoutAndChromeTab(
         )
 
         ToggleRow(
+            title = "Confirm App Launch",
+            subtitle = "Require a quick accept/deny swipe before opening any app",
+            checked = state.prefs.confirmAppLaunch,
+            active = p.active,
+            resting = p.resting,
+            onCheckedChange = { onIntent(MainIntent.SetConfirmAppLaunch(it)) }
+        )
+
+        ToggleRow(
             title = "Show Battery Percentage",
             subtitle = "Display live battery telemetry in the top header",
             checked = state.prefs.showBattery,

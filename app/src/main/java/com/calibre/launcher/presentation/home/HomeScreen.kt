@@ -412,6 +412,77 @@ fun HomeScreen(
             onFlipTriggered = { onIntent(MainIntent.FlipHandednessSticky) }
         )
     }
+
+    val pendingApp = state.pendingLaunchApp
+    if (pendingApp != null) {
+        var swipeOffset by remember(pendingApp.componentKey) { mutableFloatStateOf(0f) }
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(palette.bg.copy(alpha = 0.84f))
+                .pointerInput(pendingApp.componentKey) {
+                    detectHorizontalDragGestures(
+                        onDragEnd = {
+                            when {
+                                swipeOffset > 90f -> onIntent(MainIntent.ConfirmPendingLaunch)
+                                swipeOffset < -90f -> onIntent(MainIntent.DismissPendingLaunch)
+                                else -> swipeOffset = 0f
+                            }
+                        },
+                        onDragCancel = { swipeOffset = 0f },
+                        onHorizontalDrag = { _, dragAmount ->
+                            swipeOffset = (swipeOffset + dragAmount).coerceIn(-180f, 180f)
+                        }
+                    )
+                },
+            contentAlignment = Alignment.Center
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 28.dp)
+                    .border(1.5.dp, palette.accent)
+                    .background(palette.bg)
+                    .padding(20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text(
+                    text = "LAUNCH ${pendingApp.displayName.uppercase()}?",
+                    style = headerStyle.copy(fontSize = 14.sp),
+                    color = palette.active
+                )
+                Text(
+                    text = "← SWIPE LEFT TO DENY   ·   SWIPE RIGHT TO OPEN →",
+                    color = palette.resting,
+                    fontSize = 10.sp
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = "DENY",
+                        color = palette.resting,
+                        fontSize = 11.sp,
+                        modifier = Modifier
+                            .border(1.dp, palette.resting.copy(alpha = 0.5f))
+                            .clickable { onIntent(MainIntent.DismissPendingLaunch) }
+                            .padding(horizontal = 16.dp, vertical = 6.dp)
+                    )
+                    Text(
+                        text = "OPEN",
+                        color = palette.accent,
+                        fontSize = 11.sp,
+                        modifier = Modifier
+                            .border(1.dp, palette.accent)
+                            .clickable { onIntent(MainIntent.ConfirmPendingLaunch) }
+                            .padding(horizontal = 16.dp, vertical = 6.dp)
+                    )
+                }
+            }
+        }
+    }
     }
 }
 
