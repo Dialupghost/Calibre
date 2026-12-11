@@ -267,35 +267,39 @@ fun DualRingChronometerRenderer(
                 val centerY = size.height * 0.5f
                 val ringRadius = size.minDimension * 0.48f
                 drawCircle(
-                    color = palette.resting.copy(alpha = 0.12f),
+                    color = palette.resting.copy(alpha = 0.16f),
                     radius = ringRadius,
                     center = Offset(centerX, centerY),
-                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx())
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.2.dp.toPx())
                 )
                 drawCircle(
-                    color = palette.accent.copy(alpha = if (isTouched) 0.28f else 0.10f),
+                    color = palette.accent.copy(alpha = if (isTouched) 0.34f else 0.14f),
                     radius = ringRadius * 0.78f,
                     center = Offset(centerX, centerY),
-                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx())
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.8.dp.toPx())
                 )
-                // Counter-rotating inner complication ring with 12 jewel pips
-                val innerRingR = ringRadius * 0.56f
-                drawCircle(
-                    color = palette.resting.copy(alpha = 0.14f),
-                    radius = innerRingR,
-                    center = Offset(centerX, centerY),
-                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = 0.8.dp.toPx())
+                val bracketR = ringRadius * 0.90f
+                val bracketTopLeft = Offset(centerX - bracketR, centerY - bracketR)
+                val bracketSize = androidx.compose.ui.geometry.Size(bracketR * 2f, bracketR * 2f)
+                drawArc(
+                    color = palette.accent.copy(alpha = if (isTouched) 0.42f else 0.18f),
+                    startAngle = if (isRight) -55f else 125f,
+                    sweepAngle = 110f,
+                    useCenter = false,
+                    topLeft = bracketTopLeft,
+                    size = bracketSize,
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.dp.toPx())
+                )
+                drawArc(
+                    color = palette.resting.copy(alpha = 0.20f),
+                    startAngle = if (isRight) 125f else -55f,
+                    sweepAngle = 110f,
+                    useCenter = false,
+                    topLeft = bracketTopLeft,
+                    size = bracketSize,
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.6.dp.toPx())
                 )
                 val baseAngle = renderOffset * 0.35f + (1f - touchEnergy) * (idleRevolve * 2f * Math.PI.toFloat())
-                val counterAngle = -baseAngle * 1.4f
-                for (p in 0 until 12) {
-                    val pa = counterAngle + (p / 12f) * (2f * Math.PI.toFloat())
-                    drawCircle(
-                        color = if (p % 3 == 0) palette.accent.copy(alpha = 0.45f) else palette.resting.copy(alpha = 0.22f),
-                        radius = if (p % 3 == 0) 2.2.dp.toPx() else 1.2.dp.toPx(),
-                        center = Offset(centerX + innerRingR * kotlin.math.cos(pa), centerY + innerRingR * kotlin.math.sin(pa))
-                    )
-                }
                 if (chrome == ChromeDensity.INSTRUMENT) {
                     for (s in 0 until 12) {
                         val sa = baseAngle + (s / 12f) * (2f * Math.PI.toFloat())
