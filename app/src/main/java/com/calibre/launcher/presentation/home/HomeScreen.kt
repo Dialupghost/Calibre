@@ -389,15 +389,19 @@ fun HomeScreen(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .height(22.dp)
                     .border(1.dp, palette.accent.copy(alpha = 0.7f))
-                    .clickable { onIntent(MainIntent.ToggleAllAppsMode) }
-                    .padding(vertical = 9.dp),
+                    .background(
+                        if (state.isAllAppsMode) palette.accent.copy(alpha = 0.18f) else androidx.compose.ui.graphics.Color.Transparent
+                    )
+                    .clickable { onIntent(MainIntent.ToggleAllAppsMode) },
                 contentAlignment = Alignment.Center
             ) {
-                Text(
-                    text = if (state.isAllAppsMode) "← BACK TO DIAL" else "ALL APPS",
-                    style = headerStyle,
-                    color = palette.accent
+                Box(
+                    modifier = Modifier
+                        .width(36.dp)
+                        .height(2.dp)
+                        .background(palette.accent.copy(alpha = 0.85f))
                 )
             }
         }
