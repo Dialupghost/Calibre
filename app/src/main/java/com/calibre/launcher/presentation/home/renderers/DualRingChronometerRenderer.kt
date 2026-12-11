@@ -278,7 +278,24 @@ fun DualRingChronometerRenderer(
                     center = Offset(centerX, centerY),
                     style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx())
                 )
+                // Counter-rotating inner complication ring with 12 jewel pips
+                val innerRingR = ringRadius * 0.56f
+                drawCircle(
+                    color = palette.resting.copy(alpha = 0.14f),
+                    radius = innerRingR,
+                    center = Offset(centerX, centerY),
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = 0.8.dp.toPx())
+                )
                 val baseAngle = renderOffset * 0.35f + (1f - touchEnergy) * (idleRevolve * 2f * Math.PI.toFloat())
+                val counterAngle = -baseAngle * 1.4f
+                for (p in 0 until 12) {
+                    val pa = counterAngle + (p / 12f) * (2f * Math.PI.toFloat())
+                    drawCircle(
+                        color = if (p % 3 == 0) palette.accent.copy(alpha = 0.45f) else palette.resting.copy(alpha = 0.22f),
+                        radius = if (p % 3 == 0) 2.2.dp.toPx() else 1.2.dp.toPx(),
+                        center = Offset(centerX + innerRingR * kotlin.math.cos(pa), centerY + innerRingR * kotlin.math.sin(pa))
+                    )
+                }
                 if (chrome == ChromeDensity.INSTRUMENT) {
                     for (s in 0 until 12) {
                         val sa = baseAngle + (s / 12f) * (2f * Math.PI.toFloat())
@@ -317,9 +334,14 @@ fun DualRingChronometerRenderer(
                 val dirSign = if ((slideInwardActive && isRight) || (!slideInwardActive && !isRight)) -1f else 1f
                 val handAngle = baseTargetAngle + dirSign * fracOffset
                 val handLen = ringRadius * (if (isTouched) 0.92f else 0.78f)
+                val tailLen = ringRadius * 0.18f
+                val tailAngle = handAngle + Math.PI.toFloat()
                 drawLine(
                     color = palette.accent.copy(alpha = if (isTouched) 0.85f else 0.40f),
-                    start = Offset(centerX, centerY),
+                    start = Offset(
+                        centerX + tailLen * kotlin.math.cos(tailAngle),
+                        centerY + tailLen * kotlin.math.sin(tailAngle)
+                    ),
                     end = Offset(
                         centerX + handLen * kotlin.math.cos(handAngle),
                         centerY + handLen * kotlin.math.sin(handAngle)
