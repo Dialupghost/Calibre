@@ -38,6 +38,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.pointer.pointerInput
@@ -698,7 +700,7 @@ private fun AllAppsMorphView(
                     ),
                     keyboardActions = androidx.compose.foundation.text.KeyboardActions(
                         onSearch = {
-                            results.firstOrNull()?.let { onIntent(MainIntent.LaunchApp(it.app)) }
+                            state.searchResults.firstOrNull()?.let { onIntent(MainIntent.LaunchApp(it.app)) }
                         }
                     ),
                     modifier = Modifier
