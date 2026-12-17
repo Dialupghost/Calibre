@@ -99,8 +99,8 @@ object ToskovatNameGenerator {
         val (ah, asat, al) = acc
         val isMono = asat < 0.14f && (bg == null || bg.second < 0.14f)
         if (isMono) {
-            val bank = if (al < 0.4f) listOf("ink", "ash", "soot", "shadow", "silence", "smoke")
-            else listOf("bone", "blank pages", "chalk", "salt", "linen", "paper")
+            val bank = if (al < 0.4f) listOf("charred pew", "soot & myrrh", "wet slate", "blackened wick", "ash")
+            else listOf("blank liturgy", "bone", "chalk dust", "salt", "unbleached linen", "vellum")
             return bank.random(random)
         }
         val isPinkAcc = ah in 300f..350f
@@ -122,33 +122,33 @@ object ToskovatNameGenerator {
         val isVioletBg = hasBgColor && bh in 255f..300f
 
         if ((isPinkAcc && isGreenBg) || (isGreenAcc && isPinkBg)) {
-            return listOf("haunted", "wicked", "phantom", "cursed", "absinthe", "witching", "eerie").random(random)
+            return listOf("absinthe", "mothball", "bruised", "witching", "nightshade", "tourniquet", "cellar").random(random)
         }
         if ((isRedAcc && isBlueBg) || (isBlueAcc && isRedBg)) {
-            return listOf("siren", "static", "neon-rain", "arcade", "electric", "mirage").random(random)
+            return listOf("kerosene", "siren", "wet concrete", "static", "rusted", "neon-chapel").random(random)
         }
         if ((isGoldAcc && isVioletBg) || (isVioletAcc && isGoldBg)) {
-            return listOf("tarot", "alchemist", "oracle", "velvet-crown", "gilded-dream", "incense").random(random)
+            return listOf("sacrament", "myrrh", "frankincense", "gilded", "confession", "altar").random(random)
         }
         if ((isRedAcc && isGreenBg) || (isGreenAcc && isRedBg)) {
-            return listOf("orchard", "bonfire", "cider", "harvest", "spiced", "autumn").random(random)
+            return listOf("bitter almond", "dried rose", "clove", "bonfire", "spiced", "cypress").random(random)
         }
         if ((isBlueAcc && isGreenBg) || (isGreenAcc && isBlueBg)) {
-            return listOf("abyss", "lagoon", "monsoon", "sea-fog", "shipwreck", "kelp").random(random)
+            return listOf("brine", "holy water", "sea-fog", "monsoon", "drenched", "driftwood").random(random)
         }
         if (bl < 0.22f && asat > 0.72f) {
-            return listOf("afterhours", "strobe", "fever-dream", "midnight-club", "neon-sign").random(random)
+            return listOf("afterhours", "strobe", "fever-dream", "nocturne", "burnt sugar").random(random)
         }
         if (bl > 0.80f && asat in 0.25f..0.65f) {
-            return listOf("sunroom", "postcard", "lemonade", "morning", "porcelain").random(random)
+            return listOf("porcelain", "sunday", "lemonade", "sunroom", "wax-seal").random(random)
         }
         val bank = when {
-            ah in 300f..350f -> listOf("kiss", "sweet", "flamingo", "sugar", "velvet", "blush", "confetti")
-            ah < 45f || ah >= 350f -> listOf("ember", "fever", "candle", "cinnamon", "hearth", "spark")
-            ah < 75f -> listOf("honey", "sunlit", "brass", "pollen", "nectar", "noon")
-            ah < 165f -> listOf("fern", "meadow", "lichen", "rainforest", "mint", "clover")
-            ah < 255f -> listOf("tide", "saltwater", "glacier", "midnight", "rain", "drift")
-            else -> listOf("twilight", "dream", "incense", "astral", "lullaby", "mist")
+            ah in 300f..350f -> listOf("kiss", "sweet", "flamingo", "velveteen", "lipstick", "blush")
+            ah < 45f || ah >= 350f -> listOf("ember", "fever", "wax", "cinnamon", "hearth", "wound")
+            ah < 75f -> listOf("honey", "beeswax", "brass", "pollen", "nectar", "turmeric")
+            ah < 165f -> listOf("fern", "wormwood", "lichen", "pine-tar", "moss", "clover")
+            ah < 255f -> listOf("tide", "saltwater", "glacier", "midnight", "rain", "ozone")
+            else -> listOf("twilight", "vespers", "incense", "astral", "lullaby", "plum-wine")
         }
         return bank.random(random)
     }
