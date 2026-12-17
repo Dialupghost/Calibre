@@ -498,6 +498,10 @@ class MainViewModel(
                 preferencesRepository.setConfirmAppLaunch(intent.confirm)
             }
 
+            is MainIntent.SetShowNotificationPips -> scope.launch {
+                preferencesRepository.setShowNotificationPips(intent.show)
+            }
+
             is MainIntent.SetShowBattery -> scope.launch {
                 preferencesRepository.setShowBattery(intent.show)
             }

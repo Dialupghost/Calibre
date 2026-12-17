@@ -438,7 +438,7 @@ fun RotaryRolodexRenderer(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
-                        if (item.unreadCount > 0) {
+                        if (state.prefs.showNotificationPips && item.unreadCount > 0) {
                             Spacer(Modifier.width(6.dp))
                             Box(
                                 modifier = Modifier

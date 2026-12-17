@@ -99,6 +99,7 @@ data class UserPreferences(
     val headerStyle: HeaderStyle = HeaderStyle.TELEMETRY,
     val scrollFeel: ScrollFeel = ScrollFeel.PRECISION_DETENT,
     val confirmAppLaunch: Boolean = false,
+    val showNotificationPips: Boolean = true,
     val showBattery: Boolean = true,
     val onboardingCompleted: Boolean = false,
     // 4 Global Typography Slots (completely independent from Color Themes)

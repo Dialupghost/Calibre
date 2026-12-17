@@ -180,6 +180,7 @@ sealed interface MainIntent {
     data class SetHeaderStyle(val style: HeaderStyle) : MainIntent
     data class SetScrollFeel(val feel: ScrollFeel) : MainIntent
     data class SetConfirmAppLaunch(val confirm: Boolean) : MainIntent
+    data class SetShowNotificationPips(val show: Boolean) : MainIntent
     data object ConfirmPendingLaunch : MainIntent
     data object DismissPendingLaunch : MainIntent
     data class SetShowBattery(val show: Boolean) : MainIntent

@@ -683,13 +683,27 @@ private fun AllAppsMorphView(
                         fontSize = 13.sp
                     )
                 }
+                val focusRequester = remember { androidx.compose.ui.focus.FocusRequester() }
+                LaunchedEffect(Unit) {
+                    focusRequester.requestFocus()
+                }
                 BasicTextField(
                     value = state.searchQuery,
                     onValueChange = { onIntent(MainIntent.UpdateSearchQuery(it)) },
                     singleLine = true,
                     textStyle = rowStyle.copy(color = palette.active),
                     cursorBrush = SolidColor(palette.accent),
-                    modifier = Modifier.fillMaxWidth()
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                        imeAction = androidx.compose.ui.text.input.ImeAction.Search
+                    ),
+                    keyboardActions = androidx.compose.foundation.text.KeyboardActions(
+                        onSearch = {
+                            results.firstOrNull()?.let { onIntent(MainIntent.LaunchApp(it.app)) }
+                        }
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .focusRequester(focusRequester)
                 )
             }
             if (state.searchQuery.isNotEmpty()) {

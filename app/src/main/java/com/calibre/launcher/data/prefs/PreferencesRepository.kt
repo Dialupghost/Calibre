@@ -68,6 +68,7 @@ class PreferencesRepository(private val context: Context) {
             headerStyle = p[Keys.HEADER_STYLE].toEnumOrDefault(defaults.headerStyle),
             scrollFeel = p[Keys.SCROLL_FEEL].toEnumOrDefault(defaults.scrollFeel),
             confirmAppLaunch = p[Keys.CONFIRM_APP_LAUNCH] ?: defaults.confirmAppLaunch,
+            showNotificationPips = p[Keys.SHOW_NOTIFICATION_PIPS] ?: defaults.showNotificationPips,
             showBattery = p[Keys.SHOW_BATTERY] ?: defaults.showBattery,
             onboardingCompleted = p[Keys.ONBOARDING_COMPLETED] ?: defaults.onboardingCompleted,
             headerSlot = readSlot(p, "header", defaults.headerSlot),
@@ -160,6 +161,10 @@ class PreferencesRepository(private val context: Context) {
 
     suspend fun setConfirmAppLaunch(confirm: Boolean) {
         context.calibreDataStore.edit { it[Keys.CONFIRM_APP_LAUNCH] = confirm }
+    }
+
+    suspend fun setShowNotificationPips(show: Boolean) {
+        context.calibreDataStore.edit { it[Keys.SHOW_NOTIFICATION_PIPS] = show }
     }
 
     suspend fun setShowBattery(show: Boolean) {

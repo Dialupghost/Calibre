@@ -253,6 +253,15 @@ private fun LayoutAndChromeTab(
         )
 
         ToggleRow(
+            title = "Show Notification Pips",
+            subtitle = "Display an accent dot next to apps with unread notifications",
+            checked = state.prefs.showNotificationPips,
+            active = p.active,
+            resting = p.resting,
+            onCheckedChange = { onIntent(MainIntent.SetShowNotificationPips(it)) }
+        )
+
+        ToggleRow(
             title = "Show Battery Percentage",
             subtitle = "Display live battery telemetry in the top header",
             checked = state.prefs.showBattery,
