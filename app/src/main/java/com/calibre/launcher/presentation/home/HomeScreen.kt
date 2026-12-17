@@ -700,7 +700,7 @@ private fun AllAppsMorphView(
                     ),
                     keyboardActions = androidx.compose.foundation.text.KeyboardActions(
                         onSearch = {
-                            state.searchResults.firstOrNull()?.let { onIntent(MainIntent.LaunchApp(it.app)) }
+                            state.searchResults.firstOrNull()?.let { onIntent(MainIntent.LaunchApp(it)) }
                         }
                     ),
                     modifier = Modifier
