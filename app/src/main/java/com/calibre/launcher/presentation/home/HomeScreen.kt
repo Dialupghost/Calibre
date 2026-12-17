@@ -496,6 +496,23 @@ fun HomeScreen(
                     color = palette.resting,
                     fontSize = 10.sp
                 )
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(4.dp)
+                        .background(palette.resting.copy(alpha = 0.2f))
+                ) {
+                    val progress = (swipeOffset / 90f).coerceIn(-1f, 1f)
+                    if (progress != 0f) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth(kotlin.math.abs(progress))
+                                .height(4.dp)
+                                .align(if (progress > 0f) Alignment.CenterEnd else Alignment.CenterStart)
+                                .background(if (progress > 0f) palette.accent else palette.resting)
+                        )
+                    }
+                }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
