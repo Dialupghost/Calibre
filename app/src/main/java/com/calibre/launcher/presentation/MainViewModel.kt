@@ -567,11 +567,14 @@ class MainViewModel(
                         if ("accent2" in state.lockedColorSlots) put("accent2", current.accent2Hex)
                     }
                 }
+                val generated = ColorResolver.generateContrastCheckedPalette(
+                    moodId = state.randomMood,
+                    generatedName = "",
+                    lockedColors = locked
+                )
                 state.copy(
-                    randomDraft = ColorResolver.generateContrastCheckedPalette(
-                        moodId = state.randomMood,
-                        generatedName = ToskovatNameGenerator.generate(accentHex = draft.accentHex),
-                        lockedColors = locked
+                    randomDraft = generated.copy(
+                        name = ToskovatNameGenerator.generate(accentHex = generated.accentHex)
                     )
                 )
             }
