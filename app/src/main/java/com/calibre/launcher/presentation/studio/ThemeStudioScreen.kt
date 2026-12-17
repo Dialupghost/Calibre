@@ -261,6 +261,68 @@ private fun LayoutAndChromeTab(
             onCheckedChange = { onIntent(MainIntent.SetShowNotificationPips(it)) }
         )
 
+        val backupContext = androidx.compose.ui.platform.LocalContext.current
+        val exportLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+            androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/json")
+        ) { uri ->
+            if (uri != null) {
+                runCatching {
+                    val root = org.json.JSONObject().apply {
+                        put("prefs", org.json.JSONObject().apply {
+                            put("themeId", state.prefs.themeId)
+                            put("layoutType", state.prefs.layoutType.name)
+                            put("chromeDensity", state.prefs.chromeDensity.name)
+                            put("scrollFeel", state.prefs.scrollFeel.name)
+                            put("confirmAppLaunch", state.prefs.confirmAppLaunch)
+                            put("showNotificationPips", state.prefs.showNotificationPips)
+                        })
+                    }
+                    backupContext.contentResolver.openOutputStream(uri)?.use { out ->
+                        out.write(root.toString(2).toByteArray())
+                    }
+                }
+            }
+        }
+        val importLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+            androidx.activity.result.contract.ActivityResultContracts.OpenDocument()
+        ) { uri ->
+            if (uri != null) {
+                runCatching {
+                    val text = backupContext.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+                    if (!text.isNullOrBlank()) {
+                        onIntent(MainIntent.ImportBackupJson(text))
+                    }
+                }
+            }
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Text(
+                text = "EXPORT BACKUP",
+                color = p.accent,
+                fontSize = 11.sp,
+                modifier = Modifier
+                    .weight(1f)
+                    .border(1.dp, p.accent)
+                    .clickable { exportLauncher.launch("calibre-backup.json") }
+                    .padding(vertical = 8.dp),
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            )
+            Text(
+                text = "IMPORT BACKUP",
+                color = p.active,
+                fontSize = 11.sp,
+                modifier = Modifier
+                    .weight(1f)
+                    .border(1.dp, p.resting.copy(alpha = 0.45f))
+                    .clickable { importLauncher.launch(arrayOf("application/json")) }
+                    .padding(vertical = 8.dp),
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            )
+        }
+
         ToggleRow(
             title = "Show Battery Percentage",
             subtitle = "Display live battery telemetry in the top header",

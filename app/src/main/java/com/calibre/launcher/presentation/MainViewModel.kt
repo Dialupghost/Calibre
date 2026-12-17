@@ -502,6 +502,29 @@ class MainViewModel(
                 preferencesRepository.setShowNotificationPips(intent.show)
             }
 
+            is MainIntent.ImportBackupJson -> scope.launch {
+                runCatching {
+                    val root = org.json.JSONObject(intent.json)
+                    val prefsObj = root.optJSONObject("prefs") ?: return@runCatching
+                    prefsObj.optString("themeId").takeIf { it.isNotBlank() }?.let { preferencesRepository.setThemeId(it) }
+                    prefsObj.optString("layoutType").takeIf { it.isNotBlank() }?.let {
+                        runCatching { preferencesRepository.setLayoutType(LayoutType.valueOf(it)) }
+                    }
+                    prefsObj.optString("chromeDensity").takeIf { it.isNotBlank() }?.let {
+                        runCatching { preferencesRepository.setChromeDensity(ChromeDensity.valueOf(it)) }
+                    }
+                    prefsObj.optString("scrollFeel").takeIf { it.isNotBlank() }?.let {
+                        runCatching { preferencesRepository.setScrollFeel(ScrollFeel.valueOf(it)) }
+                    }
+                    if (prefsObj.has("confirmAppLaunch")) {
+                        preferencesRepository.setConfirmAppLaunch(prefsObj.getBoolean("confirmAppLaunch"))
+                    }
+                    if (prefsObj.has("showNotificationPips")) {
+                        preferencesRepository.setShowNotificationPips(prefsObj.getBoolean("showNotificationPips"))
+                    }
+                }
+            }
+
             is MainIntent.SetShowBattery -> scope.launch {
                 preferencesRepository.setShowBattery(intent.show)
             }
