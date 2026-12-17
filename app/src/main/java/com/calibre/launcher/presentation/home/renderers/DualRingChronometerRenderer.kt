@@ -431,7 +431,9 @@ fun DualRingChronometerRenderer(
                                     .weight(1f)
                                     .then(
                                         if (chrome != ChromeDensity.AIR) {
-                                            Modifier.border(1.dp, palette.accent.copy(alpha = 0.65f))
+                                            Modifier
+                                                .background(lerp(palette.bg, palette.accent, 0.08f).copy(alpha = 0.90f))
+                                                .border(1.dp, palette.accent.copy(alpha = 0.65f))
                                         } else {
                                             Modifier
                                         }

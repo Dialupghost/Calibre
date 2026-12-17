@@ -366,13 +366,17 @@ fun RotaryRolodexRenderer(
                         this.scaleY = if (isExpanded) 1f else scale
                         this.alpha = if (isExpanded) 1f else alpha
                     }
-                    .background(palette.bg.copy(alpha = if (isExpanded) 0.96f else 0.88f))
                     .then(
                         if (chrome != ChromeDensity.AIR) {
-                            Modifier.border(
-                                width = (0.75f + 1.0f * focusCurve).dp,
-                                color = borderColor
-                            )
+                            Modifier
+                                .background(
+                                    lerp(palette.bg, palette.accent, if (isExpanded) 0.12f else 0.04f)
+                                        .copy(alpha = if (isExpanded) 0.96f else 0.90f)
+                                )
+                                .border(
+                                    width = (0.75f + 1.0f * focusCurve).dp,
+                                    color = borderColor
+                                )
                         } else {
                             Modifier
                         }
