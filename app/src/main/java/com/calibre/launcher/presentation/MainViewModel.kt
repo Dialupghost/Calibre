@@ -570,7 +570,7 @@ class MainViewModel(
                 state.copy(
                     randomDraft = ColorResolver.generateContrastCheckedPalette(
                         moodId = state.randomMood,
-                        generatedName = ToskovatNameGenerator.generate(),
+                        generatedName = ToskovatNameGenerator.generate(accentHex = draft.accentHex),
                         lockedColors = locked
                     )
                 )
@@ -581,7 +581,7 @@ class MainViewModel(
                     moodId = state.randomMood,
                     generatedName = ToskovatNameGenerator.generate()
                 )
-                state.copy(randomDraft = current.copy(name = ToskovatNameGenerator.generate()))
+                state.copy(randomDraft = current.copy(name = ToskovatNameGenerator.generate(accentHex = current.accentHex)))
             }
 
             is MainIntent.SaveCustomTheme -> scope.launch(Dispatchers.IO) {
