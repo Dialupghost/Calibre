@@ -122,25 +122,37 @@ object ToskovatNameGenerator {
         val isVioletBg = hasBgColor && bh in 255f..300f
 
         if ((isPinkAcc && isGreenBg) || (isGreenAcc && isPinkBg)) {
-            return listOf("absinthe", "mothball", "bruised", "witching", "nightshade", "tourniquet", "cellar").random(random)
+            return listOf("absinthe", "mothball", "bruised", "nightshade", "tourniquet", "cellar", "verdigris-lip", "dead-petal").random(random)
         }
         if ((isRedAcc && isBlueBg) || (isBlueAcc && isRedBg)) {
-            return listOf("kerosene", "siren", "wet concrete", "static", "rusted", "neon-chapel").random(random)
+            return listOf("kerosene", "siren", "wet concrete", "static", "rusted", "neon-chapel", "brake-light", "cold-iron").random(random)
         }
         if ((isGoldAcc && isVioletBg) || (isVioletAcc && isGoldBg)) {
-            return listOf("sacrament", "myrrh", "frankincense", "gilded", "confession", "altar").random(random)
+            return listOf("sacrament", "myrrh", "frankincense", "gilded", "confession", "altar", "reliquary", "chalice").random(random)
         }
         if ((isRedAcc && isGreenBg) || (isGreenAcc && isRedBg)) {
-            return listOf("bitter almond", "dried rose", "clove", "bonfire", "spiced", "cypress").random(random)
+            return listOf("bitter almond", "dried rose", "clove", "bonfire", "spiced", "cypress", "laurel", "crushed-stem").random(random)
         }
         if ((isBlueAcc && isGreenBg) || (isGreenAcc && isBlueBg)) {
-            return listOf("brine", "holy water", "sea-fog", "monsoon", "drenched", "driftwood").random(random)
+            return listOf("brine", "holy water", "sea-fog", "monsoon", "drenched", "driftwood", "estuary", "wet-wool").random(random)
+        }
+        if ((isPinkAcc && isBlueBg) || (isBlueAcc && isPinkBg)) {
+            return listOf("bruised-sky", "cotton-gauze", "fluorescent-haze", "cheap-perfume", "hotel-soap", "dusk-milk").random(random)
+        }
+        if ((isGoldAcc && isGreenBg) || (isGreenAcc && isGoldBg)) {
+            return listOf("olive-oil", "old-brass", "dried-fig", "apothecary", "camphor", "sun-bleached").random(random)
+        }
+        if ((isVioletAcc && isRedBg) || (isRedAcc && isVioletBg)) {
+            return listOf("wine-stain", "velvet-pew", "crimson-wax", "blood-orange", "late-vespers", "plum-smoke").random(random)
+        }
+        if (kotlin.math.abs(al - bl) > 0.65f && asat > 0.5f) {
+            return listOf("stark-liturgy", "flashbulb", "burnt-film", "sharp-incense", "paper-cut").random(random)
         }
         if (bl < 0.22f && asat > 0.72f) {
-            return listOf("afterhours", "strobe", "fever-dream", "nocturne", "burnt sugar").random(random)
+            return listOf("afterhours", "strobe", "fever-dream", "nocturne", "burnt sugar", "last-train").random(random)
         }
         if (bl > 0.80f && asat in 0.25f..0.65f) {
-            return listOf("porcelain", "sunday", "lemonade", "sunroom", "wax-seal").random(random)
+            return listOf("porcelain", "sunday", "lemonade", "sunroom", "wax-seal", "starched-collar").random(random)
         }
         val bank = when {
             ah in 300f..350f -> listOf("kiss", "sweet", "flamingo", "velveteen", "lipstick", "blush")
