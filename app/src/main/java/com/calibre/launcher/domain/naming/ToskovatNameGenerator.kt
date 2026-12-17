@@ -104,11 +104,43 @@ object ToskovatNameGenerator {
             return bank.random(random)
         }
         val isPinkAcc = ah in 300f..350f
-        val isGreenBg = bg != null && bg.second >= 0.14f && bg.first in 75f..165f
         val isGreenAcc = ah in 75f..165f
-        val isPinkBg = bg != null && bg.second >= 0.14f && bg.first in 300f..350f
+        val isRedAcc = ah < 25f || ah >= 350f
+        val isGoldAcc = ah in 25f..75f
+        val isBlueAcc = ah in 165f..255f
+        val isVioletAcc = ah in 255f..300f
+
+        val bh = bg?.first ?: -1f
+        val bsat = bg?.second ?: 0f
+        val bl = bg?.third ?: 0.5f
+        val hasBgColor = bg != null && bsat >= 0.14f
+        val isPinkBg = hasBgColor && bh in 300f..350f
+        val isGreenBg = hasBgColor && bh in 75f..165f
+        val isRedBg = hasBgColor && (bh < 25f || bh >= 350f)
+        val isGoldBg = hasBgColor && bh in 25f..75f
+        val isBlueBg = hasBgColor && bh in 165f..255f
+        val isVioletBg = hasBgColor && bh in 255f..300f
+
         if ((isPinkAcc && isGreenBg) || (isGreenAcc && isPinkBg)) {
             return listOf("haunted", "wicked", "phantom", "cursed", "absinthe", "witching", "eerie").random(random)
+        }
+        if ((isRedAcc && isBlueBg) || (isBlueAcc && isRedBg)) {
+            return listOf("siren", "static", "neon-rain", "arcade", "electric", "mirage").random(random)
+        }
+        if ((isGoldAcc && isVioletBg) || (isVioletAcc && isGoldBg)) {
+            return listOf("tarot", "alchemist", "oracle", "velvet-crown", "gilded-dream", "incense").random(random)
+        }
+        if ((isRedAcc && isGreenBg) || (isGreenAcc && isRedBg)) {
+            return listOf("orchard", "bonfire", "cider", "harvest", "spiced", "autumn").random(random)
+        }
+        if ((isBlueAcc && isGreenBg) || (isGreenAcc && isBlueBg)) {
+            return listOf("abyss", "lagoon", "monsoon", "sea-fog", "shipwreck", "kelp").random(random)
+        }
+        if (bl < 0.22f && asat > 0.72f) {
+            return listOf("afterhours", "strobe", "fever-dream", "midnight-club", "neon-sign").random(random)
+        }
+        if (bl > 0.80f && asat in 0.25f..0.65f) {
+            return listOf("sunroom", "postcard", "lemonade", "morning", "porcelain").random(random)
         }
         val bank = when {
             ah in 300f..350f -> listOf("kiss", "sweet", "flamingo", "sugar", "velvet", "blush", "confetti")
