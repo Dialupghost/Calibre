@@ -74,10 +74,9 @@ object ToskovatNameGenerator {
     private val recentNames = ArrayDeque<String>()
     private val recentTemplates = ArrayDeque<Int>()
 
-    private fun poeticColorWord(hex: String?, random: Random): String? {
+    private fun parseHsl(hex: String?): Triple<Float, Float, Float>? {
         if (hex.isNullOrBlank()) return null
-        val clean = hex.removePrefix("#")
-        val rgb = clean.toLongOrNull(16) ?: return null
+        val rgb = hex.removePrefix("#").toLongOrNull(16) ?: return null
         val r = ((rgb shr 16) and 0xFF) / 255f
         val g = ((rgb shr 8) and 0xFF) / 255f
         val b = (rgb and 0xFF) / 255f
@@ -86,36 +85,50 @@ object ToskovatNameGenerator {
         val d = max - min
         val l = (max + min) / 2f
         val s = if (d == 0f) 0f else d / (1f - kotlin.math.abs(2f * l - 1f))
-        if (s < 0.14f) {
-            val neutral = if (l < 0.35f) listOf("obsidian", "soot", "charcoal", "ash", "pitch")
-            else if (l > 0.72f) listOf("bone", "chalk", "ivory", "salt", "linen")
-            else listOf("pewter", "slate", "smoke", "fog", "tin")
-            return neutral.random(random)
-        }
-        val h = when (max) {
+        val h = if (d == 0f) 0f else when (max) {
             r -> ((g - b) / d + (if (g < b) 6f else 0f)) * 60f
             g -> ((b - r) / d + 2f) * 60f
             else -> ((r - g) / d + 4f) * 60f
         }
+        return Triple(h, s, l)
+    }
+
+    private fun synestheticWord(bgHex: String?, accentHex: String?, random: Random): String? {
+        val acc = parseHsl(accentHex) ?: return null
+        val bg = parseHsl(bgHex)
+        val (ah, asat, al) = acc
+        val isMono = asat < 0.14f && (bg == null || bg.second < 0.14f)
+        if (isMono) {
+            val bank = if (al < 0.4f) listOf("ink", "ash", "soot", "shadow", "silence", "smoke")
+            else listOf("bone", "blank pages", "chalk", "salt", "linen", "paper")
+            return bank.random(random)
+        }
+        val isPinkAcc = ah in 300f..350f
+        val isGreenBg = bg != null && bg.second >= 0.14f && bg.first in 75f..165f
+        val isGreenAcc = ah in 75f..165f
+        val isPinkBg = bg != null && bg.second >= 0.14f && bg.first in 300f..350f
+        if ((isPinkAcc && isGreenBg) || (isGreenAcc && isPinkBg)) {
+            return listOf("haunted", "wicked", "phantom", "cursed", "absinthe", "witching", "eerie").random(random)
+        }
         val bank = when {
-            h < 20f || h >= 335f -> listOf("vermilion", "crimson", "rust", "ember", "garnet", "scarlet")
-            h < 55f -> listOf("ochre", "amber", "saffron", "brass", "honey", "gilt")
-            h < 165f -> listOf("moss", "verdigris", "sage", "pine", "lichen", "jade")
-            h < 205f -> listOf("cerulean", "glacier", "patina", "sea-glass", "fjord")
-            h < 260f -> listOf("cobalt", "indigo", "ink", "midnight", "sapphire", "slate")
-            else -> listOf("plum", "violet", "mulberry", "dusk", "amethyst")
+            ah in 300f..350f -> listOf("kiss", "sweet", "flamingo", "sugar", "velvet", "blush", "confetti")
+            ah < 45f || ah >= 350f -> listOf("ember", "fever", "candle", "cinnamon", "hearth", "spark")
+            ah < 75f -> listOf("honey", "sunlit", "brass", "pollen", "nectar", "noon")
+            ah < 165f -> listOf("fern", "meadow", "lichen", "rainforest", "mint", "clover")
+            ah < 255f -> listOf("tide", "saltwater", "glacier", "midnight", "rain", "drift")
+            else -> listOf("twilight", "dream", "incense", "astral", "lullaby", "mist")
         }
         return bank.random(random)
     }
 
-    fun generate(random: Random = Random.Default, accentHex: String? = null): String {
-        val colorWord = poeticColorWord(accentHex, random)
-        if (colorWord != null && random.nextFloat() < 0.7f) {
+    fun generate(random: Random = Random.Default, accentHex: String? = null, bgHex: String? = null): String {
+        val vibeWord = synestheticWord(bgHex, accentHex, random)
+        if (vibeWord != null && random.nextFloat() < 0.72f) {
             val noun = nouns.random(random)
             return when (random.nextInt(3)) {
-                0 -> "$colorWord $noun"
-                1 -> "$colorWord & ${nouns.random(random)}"
-                else -> "${adjectives.random(random)} $colorWord"
+                0 -> "$vibeWord $noun"
+                1 -> "$vibeWord & ${nouns.random(random)}"
+                else -> "${adjectives.random(random)} $vibeWord"
             }
         }
         fun List<String>.pick() = this[random.nextInt(size)]

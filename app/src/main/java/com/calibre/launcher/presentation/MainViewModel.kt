@@ -584,7 +584,7 @@ class MainViewModel(
                     moodId = state.randomMood,
                     generatedName = ToskovatNameGenerator.generate()
                 )
-                state.copy(randomDraft = current.copy(name = ToskovatNameGenerator.generate(accentHex = current.accentHex)))
+                state.copy(randomDraft = current.copy(name = ToskovatNameGenerator.generate(accentHex = current.accentHex, bgHex = current.bgHex)))
             }
 
             is MainIntent.SaveCustomTheme -> scope.launch(Dispatchers.IO) {
