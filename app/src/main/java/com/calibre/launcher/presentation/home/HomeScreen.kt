@@ -120,9 +120,21 @@ fun HomeScreen(
             .fillMaxSize()
             .background(canvasBackground)
     ) {
-        if (state.prefs.backgroundSurface != BackgroundSurface.SOLID_CANVAS &&
-            state.prefs.backgroundSurface != BackgroundSurface.SYSTEM_WALLPAPER
-        ) {
+        if (state.prefs.backgroundSurface == BackgroundSurface.SYSTEM_WALLPAPER) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        androidx.compose.ui.graphics.Brush.verticalGradient(
+                            colors = listOf(
+                                palette.bg.copy(alpha = 0.62f),
+                                palette.bg.copy(alpha = 0.36f),
+                                palette.bg.copy(alpha = 0.62f)
+                            )
+                        )
+                    )
+            )
+        } else if (state.prefs.backgroundSurface != BackgroundSurface.SOLID_CANVAS) {
             val bgScrollPhase by androidx.compose.animation.core.animateFloatAsState(
                 targetValue = state.activeDialIndex.toFloat(),
                 animationSpec = androidx.compose.animation.core.tween(durationMillis = 260),
