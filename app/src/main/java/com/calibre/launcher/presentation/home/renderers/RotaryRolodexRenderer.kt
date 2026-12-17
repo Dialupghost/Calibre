@@ -438,12 +438,13 @@ fun RotaryRolodexRenderer(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
-                        val unread = if (item is DialEntry.App) (state.unreadCounts[item.app.packageName] ?: 0) else 0
+                        val unread = if (item is DialItem.App) (state.unreadCounts[item.app.packageName] ?: 0) else 0
                         if (unread > 0) {
                             Spacer(Modifier.width(6.dp))
                             Box(
                                 modifier = Modifier
-                                    .size(5.dp)
+                                    .width(5.dp)
+                                    .height(5.dp)
                                     .background(palette.accent, androidx.compose.foundation.shape.CircleShape)
                             )
                         }
