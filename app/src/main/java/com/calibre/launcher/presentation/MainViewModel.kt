@@ -506,15 +506,15 @@ class MainViewModel(
                 runCatching {
                     val root = org.json.JSONObject(intent.json)
                     val prefsObj = root.optJSONObject("prefs") ?: return@runCatching
-                    prefsObj.optString("themeId").takeIf { it.isNotBlank() }?.let { preferencesRepository.setThemeId(it) }
+                    prefsObj.optString("themeId").takeIf { it.isNotBlank() }?.let { preferencesRepository.setActiveTheme(it) }
                     prefsObj.optString("layoutType").takeIf { it.isNotBlank() }?.let {
-                        runCatching { preferencesRepository.setLayoutType(LayoutType.valueOf(it)) }
+                        runCatching { preferencesRepository.setLayoutMode(com.calibre.launcher.data.prefs.LayoutMode.valueOf(it)) }
                     }
                     prefsObj.optString("chromeDensity").takeIf { it.isNotBlank() }?.let {
-                        runCatching { preferencesRepository.setChromeDensity(ChromeDensity.valueOf(it)) }
+                        runCatching { preferencesRepository.setChromeDensity(com.calibre.launcher.data.prefs.ChromeDensity.valueOf(it)) }
                     }
                     prefsObj.optString("scrollFeel").takeIf { it.isNotBlank() }?.let {
-                        runCatching { preferencesRepository.setScrollFeel(ScrollFeel.valueOf(it)) }
+                        runCatching { preferencesRepository.setScrollFeel(com.calibre.launcher.data.prefs.ScrollFeel.valueOf(it)) }
                     }
                     if (prefsObj.has("confirmAppLaunch")) {
                         preferencesRepository.setConfirmAppLaunch(prefsObj.getBoolean("confirmAppLaunch"))

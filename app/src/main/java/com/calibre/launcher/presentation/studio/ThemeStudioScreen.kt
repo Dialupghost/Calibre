@@ -269,8 +269,8 @@ private fun LayoutAndChromeTab(
                 runCatching {
                     val root = org.json.JSONObject().apply {
                         put("prefs", org.json.JSONObject().apply {
-                            put("themeId", state.prefs.themeId)
-                            put("layoutType", state.prefs.layoutType.name)
+                            put("themeId", state.prefs.activeThemeId)
+                            put("layoutType", state.prefs.layoutMode.name)
                             put("chromeDensity", state.prefs.chromeDensity.name)
                             put("scrollFeel", state.prefs.scrollFeel.name)
                             put("confirmAppLaunch", state.prefs.confirmAppLaunch)
