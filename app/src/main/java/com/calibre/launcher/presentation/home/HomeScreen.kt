@@ -438,9 +438,9 @@ fun HomeScreen(
             ) {
                 Box(
                     modifier = Modifier
-                        .width(36.dp)
-                        .height(2.dp)
-                        .background(palette.accent.copy(alpha = 0.85f))
+                        .width(44.dp)
+                        .height(2.5.dp)
+                        .background(palette.accent.copy(alpha = 0.90f))
                 )
             }
         }
