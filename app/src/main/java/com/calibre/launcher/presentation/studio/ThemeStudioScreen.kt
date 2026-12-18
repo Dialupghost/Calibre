@@ -256,13 +256,17 @@ private fun LayoutAndChromeTab(
                     DockStyle.BRACKET_BAR -> "BRACKET"
                     DockStyle.FLOATING_DOT -> "DOT"
                 }
-                OptionChip(
-                    label = label,
-                    selected = state.prefs.dockStyle == style,
-                    accent = p.accent,
-                    active = p.active,
-                    resting = p.resting,
-                    onClick = { onIntent(MainIntent.SetDockStyle(style)) }
+                val selected = state.prefs.dockStyle == style
+                Text(
+                    text = label,
+                    color = if (selected) p.active else p.resting,
+                    fontSize = 11.sp,
+                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                    modifier = Modifier
+                        .border(1.dp, if (selected) p.accent else p.resting.copy(alpha = 0.25f))
+                        .background(if (selected) p.accent.copy(alpha = 0.14f) else Color.Transparent)
+                        .clickable { onIntent(MainIntent.SetDockStyle(style)) }
+                        .padding(horizontal = 10.dp, vertical = 6.dp)
                 )
             }
         }
