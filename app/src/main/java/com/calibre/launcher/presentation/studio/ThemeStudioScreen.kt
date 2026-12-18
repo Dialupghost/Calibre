@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.calibre.launcher.data.font.FontManager
 import com.calibre.launcher.data.prefs.BackgroundSurface
+import com.calibre.launcher.data.prefs.DockStyle
 import com.calibre.launcher.data.prefs.ChromeDensity
 import com.calibre.launcher.data.prefs.ClockFormat
 import com.calibre.launcher.data.prefs.ColorMode
@@ -255,7 +256,7 @@ private fun LayoutAndChromeTab(
                     DockStyle.BRACKET_BAR -> "BRACKET"
                     DockStyle.FLOATING_DOT -> "DOT"
                 }
-                StudioChip(
+                OptionChip(
                     label = label,
                     selected = state.prefs.dockStyle == style,
                     accent = p.accent,

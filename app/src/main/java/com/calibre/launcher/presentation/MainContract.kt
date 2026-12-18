@@ -5,6 +5,7 @@ import com.calibre.launcher.data.db.AppEntity
 import com.calibre.launcher.data.db.FolderEntity
 import com.calibre.launcher.data.db.ImportedFontEntity
 import com.calibre.launcher.data.prefs.BackgroundSurface
+import com.calibre.launcher.data.prefs.DockStyle
 import com.calibre.launcher.data.prefs.ChromeDensity
 import com.calibre.launcher.data.prefs.ClockFormat
 import com.calibre.launcher.data.prefs.ColorMode
