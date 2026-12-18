@@ -255,7 +255,7 @@ private fun LayoutAndChromeTab(
                     DockStyle.BRACKET_BAR -> "BRACKET"
                     DockStyle.FLOATING_DOT -> "DOT"
                 }
-                Chip(
+                StudioChip(
                     label = label,
                     selected = state.prefs.dockStyle == style,
                     accent = p.accent,

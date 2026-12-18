@@ -36,6 +36,7 @@ class PreferencesRepository(private val context: Context) {
         val CLOCK_FORMAT = stringPreferencesKey("clock_format")
         val HEADER_STYLE = stringPreferencesKey("header_style")
         val SCROLL_FEEL = stringPreferencesKey("scroll_feel")
+        val DOCK_STYLE = stringPreferencesKey("dock_style")
         val CONFIRM_APP_LAUNCH = booleanPreferencesKey("confirm_app_launch")
         val SHOW_NOTIFICATION_PIPS = booleanPreferencesKey("show_notification_pips")
         val SHOW_BATTERY = booleanPreferencesKey("show_battery")

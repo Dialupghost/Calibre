@@ -80,6 +80,13 @@ data class TypographySlotConfig(
     val textCase: TextCaseMode
 )
 
+enum class DockStyle {
+    PILL_BAR,
+    HAIRLINE,
+    BRACKET_BAR,
+    FLOATING_DOT
+}
+
 data class UserPreferences(
     val activeThemeId: String = "red_gospel",
     val colorMode: ColorMode = ColorMode.MONOCHROME_ACCENT,
