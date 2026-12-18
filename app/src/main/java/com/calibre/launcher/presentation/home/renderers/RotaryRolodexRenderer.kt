@@ -490,7 +490,7 @@ fun RotaryRolodexRenderer(
                                     ),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                if (isRightHanded) {
+                                if (handedness == Handedness.RIGHT) {
                                     Text(
                                         text = if (highlighted) "◀" else branch,
                                         color = palette.accent,
