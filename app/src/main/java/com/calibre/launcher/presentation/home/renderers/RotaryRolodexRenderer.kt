@@ -490,12 +490,14 @@ fun RotaryRolodexRenderer(
                                     ),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(
-                                    text = if (highlighted) "▶" else branch,
-                                    color = palette.accent,
-                                    fontSize = 11.sp,
-                                    modifier = Modifier.width(22.dp)
-                                )
+                                if (isRight) {
+                                    Text(
+                                        text = if (highlighted) "◀" else branch,
+                                        color = palette.accent,
+                                        fontSize = 11.sp,
+                                        modifier = Modifier.width(22.dp)
+                                    )
+                                }
                                 Text(
                                     text = memberLabel,
                                     style = folderStyle,
