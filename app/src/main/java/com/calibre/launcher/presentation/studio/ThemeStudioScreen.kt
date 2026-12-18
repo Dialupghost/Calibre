@@ -243,6 +243,29 @@ private fun LayoutAndChromeTab(
             onSelect = { onIntent(MainIntent.SetScrollFeel(it)) }
         )
 
+        Text("DOCK BAR STYLE", color = p.resting, fontSize = 11.sp)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            DockStyle.entries.forEach { style ->
+                val label = when (style) {
+                    DockStyle.PILL_BAR -> "BAR"
+                    DockStyle.HAIRLINE -> "LINE"
+                    DockStyle.BRACKET_BAR -> "BRACKET"
+                    DockStyle.FLOATING_DOT -> "DOT"
+                }
+                Chip(
+                    label = label,
+                    selected = state.prefs.dockStyle == style,
+                    accent = p.accent,
+                    active = p.active,
+                    resting = p.resting,
+                    onClick = { onIntent(MainIntent.SetDockStyle(style)) }
+                )
+            }
+        }
+
         ToggleRow(
             title = "Confirm App Launch",
             subtitle = "Require a quick accept/deny swipe before opening any app",

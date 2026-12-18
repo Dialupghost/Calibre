@@ -179,6 +179,7 @@ sealed interface MainIntent {
     data class SetClockFormat(val format: ClockFormat) : MainIntent
     data class SetHeaderStyle(val style: HeaderStyle) : MainIntent
     data class SetScrollFeel(val feel: ScrollFeel) : MainIntent
+    data class SetDockStyle(val style: DockStyle) : MainIntent
     data class SetConfirmAppLaunch(val confirm: Boolean) : MainIntent
     data class SetShowNotificationPips(val show: Boolean) : MainIntent
     data class ImportBackupJson(val json: String) : MainIntent

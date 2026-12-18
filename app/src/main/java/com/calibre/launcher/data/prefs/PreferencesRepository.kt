@@ -160,6 +160,10 @@ class PreferencesRepository(private val context: Context) {
         context.calibreDataStore.edit { it[Keys.SCROLL_FEEL] = feel.name }
     }
 
+    suspend fun setDockStyle(style: DockStyle) {
+        context.calibreDataStore.edit { it[Keys.DOCK_STYLE] = style.name }
+    }
+
     suspend fun setConfirmAppLaunch(confirm: Boolean) {
         context.calibreDataStore.edit { it[Keys.CONFIRM_APP_LAUNCH] = confirm }
     }

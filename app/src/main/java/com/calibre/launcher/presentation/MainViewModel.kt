@@ -494,6 +494,10 @@ class MainViewModel(
                 preferencesRepository.setScrollFeel(intent.feel)
             }
 
+            is MainIntent.SetDockStyle -> scope.launch {
+                preferencesRepository.setDockStyle(intent.style)
+            }
+
             is MainIntent.SetConfirmAppLaunch -> scope.launch {
                 preferencesRepository.setConfirmAppLaunch(intent.confirm)
             }
