@@ -490,7 +490,7 @@ fun RotaryRolodexRenderer(
                                     ),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                if (handedness == Handedness.RIGHT) {
+                                if (state.prefs.handedness == com.calibre.launcher.data.prefs.Handedness.RIGHT) {
                                     Text(
                                         text = if (highlighted) "◀" else branch,
                                         color = palette.accent,
