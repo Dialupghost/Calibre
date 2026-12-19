@@ -436,7 +436,9 @@ fun RotaryRolodexRenderer(
                             ),
                             color = color,
                             maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                            overflow = TextOverflow.Ellipsis,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                            modifier = Modifier.weight(1f)
                         )
                         if (state.prefs.showNotificationPips && item.unreadCount > 0) {
                             Spacer(Modifier.width(6.dp))

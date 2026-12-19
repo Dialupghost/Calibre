@@ -442,20 +442,67 @@ fun HomeScreen(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(22.dp)
-                    .border(1.dp, palette.accent.copy(alpha = 0.7f))
-                    .background(
-                        if (state.isAllAppsMode) palette.accent.copy(alpha = 0.18f) else androidx.compose.ui.graphics.Color.Transparent
-                    )
+                    .height(24.dp)
+                    .pointerInput(Unit) {
+                        detectVerticalDragGestures { _, dragAmount ->
+                            if (dragAmount < -18f && !state.isAllAppsMode) onIntent(MainIntent.ToggleAllAppsMode)
+                        }
+                    }
                     .clickable { onIntent(MainIntent.ToggleAllAppsMode) },
                 contentAlignment = Alignment.Center
             ) {
-                Box(
-                    modifier = Modifier
-                        .width(44.dp)
-                        .height(2.5.dp)
-                        .background(palette.accent.copy(alpha = 0.90f))
-                )
+                when (state.prefs.dockStyle) {
+                    com.calibre.launcher.data.prefs.DockStyle.PILL_BAR -> {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(22.dp)
+                                .border(1.dp, palette.accent.copy(alpha = 0.7f))
+                                .background(
+                                    if (state.isAllAppsMode) palette.accent.copy(alpha = 0.18f) else androidx.compose.ui.graphics.Color.Transparent
+                                ),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .width(44.dp)
+                                    .height(2.5.dp)
+                                    .background(palette.accent.copy(alpha = 0.90f))
+                            )
+                        }
+                    }
+                    com.calibre.launcher.data.prefs.DockStyle.HAIRLINE -> {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth(0.55f)
+                                .height(2.dp)
+                                .background(palette.accent.copy(alpha = 0.85f))
+                        )
+                    }
+                    com.calibre.launcher.data.prefs.DockStyle.BRACKET_BAR -> {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text("[", color = palette.resting.copy(alpha = 0.6f), fontSize = 13.sp)
+                            Box(
+                                modifier = Modifier
+                                    .width(44.dp)
+                                    .height(2.5.dp)
+                                    .background(palette.accent.copy(alpha = 0.90f))
+                            )
+                            Text("]", color = palette.resting.copy(alpha = 0.6f), fontSize = 13.sp)
+                        }
+                    }
+                    com.calibre.launcher.data.prefs.DockStyle.FLOATING_DOT -> {
+                        Box(
+                            modifier = Modifier
+                                .size(8.dp)
+                                .background(palette.accent, androidx.compose.foundation.shape.CircleShape)
+                        )
+                    }
+                }
             }
         }
 
