@@ -69,6 +69,7 @@ class PreferencesRepository(private val context: Context) {
             clockFormat = p[Keys.CLOCK_FORMAT].toEnumOrDefault(defaults.clockFormat),
             headerStyle = p[Keys.HEADER_STYLE].toEnumOrDefault(defaults.headerStyle),
             scrollFeel = p[Keys.SCROLL_FEEL].toEnumOrDefault(defaults.scrollFeel),
+            dockStyle = p[Keys.DOCK_STYLE].toEnumOrDefault(defaults.dockStyle),
             confirmAppLaunch = p[Keys.CONFIRM_APP_LAUNCH] ?: defaults.confirmAppLaunch,
             showNotificationPips = p[Keys.SHOW_NOTIFICATION_PIPS] ?: defaults.showNotificationPips,
             showBattery = p[Keys.SHOW_BATTERY] ?: defaults.showBattery,
