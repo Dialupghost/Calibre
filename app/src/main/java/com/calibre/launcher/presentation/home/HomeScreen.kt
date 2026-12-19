@@ -11,6 +11,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -498,7 +499,8 @@ fun HomeScreen(
                     com.calibre.launcher.data.prefs.DockStyle.FLOATING_DOT -> {
                         Box(
                             modifier = Modifier
-                                .size(8.dp)
+                                .width(8.dp)
+                                .height(8.dp)
                                 .background(palette.accent, androidx.compose.foundation.shape.CircleShape)
                         )
                     }
