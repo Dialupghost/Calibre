@@ -322,9 +322,11 @@ fun RotaryRolodexRenderer(
         }
 
         val anchorInt = renderOffset.roundToInt()
+        val seenIndices = mutableSetOf<Int>()
         for (slotOffset in -3..3) {
             val rawSlot = anchorInt + slotOffset
             val idx = physics.wrapIndex(rawSlot, items.size)
+            if (!seenIndices.add(idx)) continue
             val item = items[idx]
             val delta = rawSlot - effectiveOffset
             val absDelta = abs(delta)
