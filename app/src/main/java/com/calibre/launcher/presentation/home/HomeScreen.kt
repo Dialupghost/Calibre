@@ -143,10 +143,20 @@ fun HomeScreen(
                 animationSpec = androidx.compose.animation.core.tween(durationMillis = 260),
                 label = "bgScrollPhase"
             )
+            val infiniteTransition = androidx.compose.animation.core.rememberInfiniteTransition(label = "bgAmbient")
+            val ambientPhase by infiniteTransition.animateFloat(
+                initialValue = 0f,
+                targetValue = 1f,
+                animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+                    animation = androidx.compose.animation.core.tween(durationMillis = 12000, easing = androidx.compose.animation.core.LinearEasing),
+                    repeatMode = androidx.compose.animation.core.RepeatMode.Restart
+                ),
+                label = "ambientPhase"
+            )
             androidx.compose.foundation.Canvas(modifier = Modifier.fillMaxSize()) {
-                val lineColor = palette.resting.copy(alpha = 0.24f)
-                val accentLineColor = palette.accent.copy(alpha = 0.14f)
-                val shiftPx = (bgScrollPhase * 14f) % 48f
+                val lineColor = palette.resting.copy(alpha = 0.22f)
+                val accentLineColor = palette.accent.copy(alpha = 0.16f)
+                val shiftPx = ((bgScrollPhase * 14f) + (ambientPhase * 36f)) % 48f
                 when (state.prefs.backgroundSurface) {
                     BackgroundSurface.GRID -> {
                         val step = 36.dp.toPx()
@@ -157,7 +167,7 @@ fun HomeScreen(
                                 if (colIdx % 3 == 0) accentLineColor else lineColor,
                                 androidx.compose.ui.geometry.Offset(x, 0f),
                                 androidx.compose.ui.geometry.Offset(x, size.height),
-                                if (colIdx % 3 == 0) 1.2.dp.toPx() else 0.85.dp.toPx()
+                                if (colIdx % 3 == 0) 1.2.dp.toPx() else 0.75.dp.toPx()
                             )
                             x += step
                             colIdx++
@@ -169,25 +179,38 @@ fun HomeScreen(
                                 if (rowIdx % 3 == 0) accentLineColor else lineColor,
                                 androidx.compose.ui.geometry.Offset(0f, y),
                                 androidx.compose.ui.geometry.Offset(size.width, y),
-                                if (rowIdx % 3 == 0) 1.2.dp.toPx() else 0.85.dp.toPx()
+                                if (rowIdx % 3 == 0) 1.2.dp.toPx() else 0.75.dp.toPx()
                             )
+                            if (rowIdx % 3 == 0) {
+                                var cx = 0f
+                                var c = 0
+                                while (cx < size.width) {
+                                    if (c % 3 == 0) {
+                                        drawCircle(palette.accent.copy(alpha = 0.30f), 2.dp.toPx(), androidx.compose.ui.geometry.Offset(cx, y))
+                                    }
+                                    cx += step
+                                    c++
+                                }
+                            }
                             y += step
                             rowIdx++
                         }
                     }
                     BackgroundSurface.DOT_MATRIX -> {
                         val step = 24.dp.toPx()
-                        val r = 1.8.dp.toPx()
+                        val baseR = 1.6.dp.toPx()
                         var x = step * 0.5f
                         var ix = 0
                         while (x < size.width) {
                             var y = -step + (shiftPx % step)
                             var iy = 0
                             while (y < size.height) {
+                                val wave = kotlin.math.sin((ix + iy) * 0.6f + ambientPhase * 6.283f)
                                 val isAccent = (ix + iy) % 4 == 0
+                                val r = baseR * (0.85f + 0.35f * wave)
                                 drawCircle(
-                                    if (isAccent) accentLineColor else lineColor,
-                                    if (isAccent) r * 1.3f else r,
+                                    if (isAccent) palette.accent.copy(alpha = 0.24f) else lineColor,
+                                    if (isAccent) r * 1.25f else r,
                                     androidx.compose.ui.geometry.Offset(x, y)
                                 )
                                 y += step
@@ -201,14 +224,16 @@ fun HomeScreen(
                         val cx = size.width * 0.5f
                         val cy = size.height * 0.5f
                         val step = 44.dp.toPx()
-                        var r = step + (shiftPx % step) * 0.5f
+                        var r = (ambientPhase * step + (bgScrollPhase * 8f)) % step
+                        if (r < 12f) r += step
                         var ringIdx = 0
                         while (r < size.maxDimension) {
+                            val fade = (1f - (r / size.maxDimension)).coerceIn(0.25f, 1f)
                             drawCircle(
-                                if (ringIdx % 2 == 0) lineColor else accentLineColor,
+                                if (ringIdx % 2 == 0) lineColor.copy(alpha = 0.24f * fade) else accentLineColor.copy(alpha = 0.20f * fade),
                                 r,
                                 androidx.compose.ui.geometry.Offset(cx, cy),
-                                style = androidx.compose.ui.graphics.drawscope.Stroke(if (ringIdx % 2 == 0) 1.2.dp.toPx() else 0.9.dp.toPx())
+                                style = androidx.compose.ui.graphics.drawscope.Stroke(if (ringIdx % 2 == 0) 1.3.dp.toPx() else 0.9.dp.toPx())
                             )
                             r += step
                             ringIdx++
@@ -223,7 +248,7 @@ fun HomeScreen(
                                 if (idx % 3 == 0) accentLineColor else lineColor,
                                 androidx.compose.ui.geometry.Offset(d, 0f),
                                 androidx.compose.ui.geometry.Offset(d - size.height, size.height),
-                                if (idx % 3 == 0) 1.2.dp.toPx() else 0.85.dp.toPx()
+                                if (idx % 3 == 0) 1.2.dp.toPx() else 0.75.dp.toPx()
                             )
                             d += step
                             idx++
