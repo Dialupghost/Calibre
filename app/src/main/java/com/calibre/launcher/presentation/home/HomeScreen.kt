@@ -139,79 +139,71 @@ fun HomeScreen(
                     )
             )
         } else if (state.prefs.backgroundSurface != BackgroundSurface.SOLID_CANVAS) {
-            val bgScrollPhase by androidx.compose.animation.core.animateFloatAsState(
-                targetValue = state.activeDialIndex.toFloat(),
-                animationSpec = androidx.compose.animation.core.tween(durationMillis = 260),
-                label = "bgScrollPhase"
-            )
             val infiniteTransition = androidx.compose.animation.core.rememberInfiniteTransition(label = "bgAmbient")
             val ambientPhase by infiniteTransition.animateFloat(
                 initialValue = 0f,
                 targetValue = 1f,
                 animationSpec = androidx.compose.animation.core.infiniteRepeatable(
-                    animation = androidx.compose.animation.core.tween(durationMillis = 12000, easing = androidx.compose.animation.core.LinearEasing),
+                    animation = androidx.compose.animation.core.tween(durationMillis = 16000, easing = androidx.compose.animation.core.LinearEasing),
                     repeatMode = androidx.compose.animation.core.RepeatMode.Restart
                 ),
                 label = "ambientPhase"
             )
             androidx.compose.foundation.Canvas(modifier = Modifier.fillMaxSize()) {
-                val lineColor = palette.resting.copy(alpha = 0.22f)
-                val accentLineColor = palette.accent.copy(alpha = 0.16f)
-                val shiftPx = ((bgScrollPhase * 14f) + (ambientPhase * 36f)) % 48f
+                val twoPi = 6.2831855f
+                val angle = ambientPhase * twoPi
+                val lineColor = palette.resting.copy(alpha = 0.16f)
+                val accentLineColor = palette.accent.copy(alpha = 0.14f)
                 when (state.prefs.backgroundSurface) {
                     BackgroundSurface.GRID -> {
-                        val step = 36.dp.toPx()
+                        val step = 40.dp.toPx()
                         var x = 0f
                         var colIdx = 0
-                        while (x < size.width) {
+                        while (x <= size.width) {
                             drawLine(
                                 if (colIdx % 3 == 0) accentLineColor else lineColor,
                                 androidx.compose.ui.geometry.Offset(x, 0f),
                                 androidx.compose.ui.geometry.Offset(x, size.height),
-                                if (colIdx % 3 == 0) 1.2.dp.toPx() else 0.75.dp.toPx()
+                                if (colIdx % 3 == 0) 1.dp.toPx() else 0.65.dp.toPx()
                             )
                             x += step
                             colIdx++
                         }
-                        var y = -step + ((shiftPx + ambientPhase * step) % step)
+                        var y = 0f
                         var rowIdx = 0
-                        while (y < size.height) {
+                        while (y <= size.height) {
                             drawLine(
                                 if (rowIdx % 3 == 0) accentLineColor else lineColor,
                                 androidx.compose.ui.geometry.Offset(0f, y),
                                 androidx.compose.ui.geometry.Offset(size.width, y),
-                                if (rowIdx % 3 == 0) 1.2.dp.toPx() else 0.75.dp.toPx()
+                                if (rowIdx % 3 == 0) 1.dp.toPx() else 0.65.dp.toPx()
                             )
-                            if (rowIdx % 3 == 0) {
-                                var cx = 0f
-                                var c = 0
-                                while (cx < size.width) {
-                                    if (c % 3 == 0) {
-                                        drawCircle(palette.accent.copy(alpha = 0.30f), 2.dp.toPx(), androidx.compose.ui.geometry.Offset(cx, y))
-                                    }
-                                    cx += step
-                                    c++
-                                }
-                            }
                             y += step
                             rowIdx++
                         }
+                        val scanY = size.height * (0.5f + 0.42f * kotlin.math.sin(angle))
+                        drawLine(
+                            palette.accent.copy(alpha = 0.24f),
+                            androidx.compose.ui.geometry.Offset(0f, scanY),
+                            androidx.compose.ui.geometry.Offset(size.width, scanY),
+                            1.5.dp.toPx()
+                        )
                     }
                     BackgroundSurface.DOT_MATRIX -> {
-                        val step = 24.dp.toPx()
-                        val baseR = 1.6.dp.toPx()
+                        val step = 26.dp.toPx()
+                        val baseR = 1.4.dp.toPx()
                         var x = step * 0.5f
                         var ix = 0
                         while (x < size.width) {
-                            var y = -step + (shiftPx % step)
+                            var y = step * 0.5f
                             var iy = 0
                             while (y < size.height) {
-                                val wave = kotlin.math.sin((ix + iy) * 0.6f + ambientPhase * 6.283f)
-                                val isAccent = (ix + iy) % 4 == 0
-                                val r = baseR * (0.85f + 0.35f * wave)
+                                val wave = kotlin.math.sin((ix * 0.45f) + (iy * 0.35f) + angle)
+                                val isAccent = wave > 0.65f
+                                val r = baseR * (0.85f + 0.45f * wave)
                                 drawCircle(
-                                    if (isAccent) palette.accent.copy(alpha = 0.24f) else lineColor,
-                                    if (isAccent) r * 1.25f else r,
+                                    if (isAccent) palette.accent.copy(alpha = 0.28f) else lineColor.copy(alpha = 0.14f + 0.10f * wave),
+                                    r,
                                     androidx.compose.ui.geometry.Offset(x, y)
                                 )
                                 y += step
@@ -224,35 +216,45 @@ fun HomeScreen(
                     BackgroundSurface.RADIAL_RINGS -> {
                         val cx = size.width * 0.5f
                         val cy = size.height * 0.5f
-                        val step = 44.dp.toPx()
-                        var r = (ambientPhase * step + (bgScrollPhase * 8f)) % step
-                        if (r < 12f) r += step
+                        val step = 52.dp.toPx()
+                        var r = step
                         var ringIdx = 0
-                        while (r < size.maxDimension) {
-                            val fade = (1f - (r / size.maxDimension)).coerceIn(0.25f, 1f)
+                        while (r < size.maxDimension * 0.85f) {
+                            val dir = if (ringIdx % 2 == 0) 1f else -1f
+                            val arcStart = (ambientPhase * 360f * dir) + (ringIdx * 37f)
                             drawCircle(
-                                if (ringIdx % 2 == 0) lineColor.copy(alpha = 0.24f * fade) else accentLineColor.copy(alpha = 0.20f * fade),
+                                lineColor.copy(alpha = 0.12f),
                                 r,
                                 androidx.compose.ui.geometry.Offset(cx, cy),
-                                style = androidx.compose.ui.graphics.drawscope.Stroke(if (ringIdx % 2 == 0) 1.3.dp.toPx() else 0.9.dp.toPx())
+                                style = androidx.compose.ui.graphics.drawscope.Stroke(0.75.dp.toPx())
+                            )
+                            drawArc(
+                                color = palette.accent.copy(alpha = 0.22f),
+                                startAngle = arcStart,
+                                sweepAngle = 68f,
+                                useCenter = false,
+                                topLeft = androidx.compose.ui.geometry.Offset(cx - r, cy - r),
+                                size = androidx.compose.ui.geometry.Size(r * 2f, r * 2f),
+                                style = androidx.compose.ui.graphics.drawscope.Stroke(1.3.dp.toPx())
                             )
                             r += step
                             ringIdx++
                         }
                     }
                     BackgroundSurface.DIAGONAL_LINES -> {
-                        val step = 26.dp.toPx()
-                        var d = -size.height + (shiftPx % step)
-                        var idx = 0
-                        while (d < size.width + size.height) {
+                        val step = 28.dp.toPx()
+                        val total = size.width + size.height
+                        var d = -size.height
+                        while (d < total) {
+                            val norm = (d + size.height) / total
+                            val glow = 0.5f + 0.5f * kotlin.math.cos((norm * twoPi * 2f) - angle)
                             drawLine(
-                                if (idx % 3 == 0) accentLineColor else lineColor,
+                                androidx.compose.ui.graphics.lerp(lineColor, palette.accent.copy(alpha = 0.26f), glow),
                                 androidx.compose.ui.geometry.Offset(d, 0f),
                                 androidx.compose.ui.geometry.Offset(d - size.height, size.height),
-                                if (idx % 3 == 0) 1.2.dp.toPx() else 0.75.dp.toPx()
+                                (0.7f + 0.6f * glow).dp.toPx()
                             )
                             d += step
-                            idx++
                         }
                     }
                     else -> {}
