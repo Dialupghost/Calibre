@@ -173,7 +173,7 @@ fun HomeScreen(
                             x += step
                             colIdx++
                         }
-                        var y = -step + (shiftPx % step)
+                        var y = -step + ((shiftPx + ambientPhase * step) % step)
                         var rowIdx = 0
                         while (y < size.height) {
                             drawLine(

@@ -567,18 +567,20 @@ fun PrecisionBezelRenderer(
                                 horizontalArrangement = if (isRight) Arrangement.End else Arrangement.Start,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(
-                                    text = if (highlighted) "▶ $num  " else "$branch $num  ",
-                                    color = palette.accent,
-                                    fontSize = 11.sp
-                                )
+                                if (chrome != ChromeDensity.AIR) {
+                                    Text(
+                                        text = if (highlighted) "▶ $num  " else "$branch $num  ",
+                                        color = palette.accent,
+                                        fontSize = 11.sp
+                                    )
+                                }
                                 Text(
                                     text = memberLabel,
                                     style = folderSlotStyle,
                                     color = if (highlighted) palette.accent else palette.active
                                 )
                                 val memberUnread = state.unreadCounts[member.packageName] ?: 0
-                                if (memberUnread > 0) {
+                                if (chrome != ChromeDensity.AIR && memberUnread > 0) {
                                     Spacer(Modifier.width(6.dp))
                                     Text("[$memberUnread]", color = palette.accent2, fontSize = 10.sp)
                                 }
